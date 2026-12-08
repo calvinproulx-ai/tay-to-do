@@ -8,118 +8,180 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Tay To Do">
-<meta name="theme-color" content="#FFD9F0" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1A0833" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#2B0F8C" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#07021C" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%23FF3EA5'/><path d='M32 9l6.6 14.6 15.9 1.7-11.9 10.7 3.4 15.6L32 43.6l-14 8 3.4-15.6L9.5 25.3l15.9-1.7z' fill='%23FFD60A' stroke='%232D0A4E' stroke-width='3' stroke-linejoin='round'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 /* ---------- colors: change them here, not on single rules. Light set first, dark set below. ---------- */
+/* The look is loud on purpose: a rainbow sky, sticker outlines and bright bands. All drawings are original. */
 :root{
   --ink:#2D0A4E; --muted:#6A4C8C; --paper:#FFFFFF; --soft:#FFF3FB; --line:#E9CDF6;
-  --bg1:#FFD9F0; --bg2:#E8DBFF; --bg3:#CFF6FA;
-  --pink:#FF3EA5; --pink-text:#C2127A; --purple:#7B2FF7; --purple-text:#6420D6; --teal:#00B8C8; --teal-text:#007C88;
-  --yellow:#FFD60A; --orange:#FF8A00; --lime:#5BD65B; --on:#FFFFFF;
+  --out:#2D0A4E; --edge:#2D0A4E; --glass:rgba(30,6,60,.66);
+  --sky:linear-gradient(180deg,#2B0F8C 0%,#6A22E0 26%,#B91FC9 52%,#F0288F 76%,#FF7A2F 100%);
+  --pink:#FF2D9A; --pink-text:#C2127A; --purple:#7B2FF7; --purple-text:#6420D6; --teal-text:#007C88;
+  --yellow:#FFE600; --orange:#FF8A00; --lime:#3DDC4A; --aqua:#00D0E8; --blue:#2F7BFF; --violet:#B57BFF;
   --blank:#FFFFFF; --blank-line:#BBA6D9;
-  --rainbow:linear-gradient(90deg,#FF3EA5,#FF8A00,#FFD60A,#5BD65B,#00B8C8,#7B2FF7);
-  --shadow:0 5px 0 rgba(123,47,247,.2);
+  --rainbow:linear-gradient(90deg,#FF2D9A,#FF8A00,#FFE600,#3DDC4A,#00D0E8,#2F7BFF,#8A2BE2);
+  --go:linear-gradient(90deg,#D6168A,#7B2FF7);
+  --shadow:0 6px 0 rgba(45,10,78,.4);
   --display:"Baloo 2","Fredoka","Arial Rounded MT Bold",system-ui,sans-serif;
   --body:"Nunito",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  --stars:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cg fill='%23ffffff' fill-opacity='.75'%3E%3Cpath d='M30 20l3 9 9 3-9 3-3 9-3-9-9-3 9-3z'/%3E%3Cpath d='M170 60l2 6 6 2-6 2-2 6-2-6-6-2 6-2z'/%3E%3Cpath d='M95 150l4 11 11 4-11 4-4 11-4-11-11-4 11-4z'/%3E%3Cpath d='M190 185l2 5 5 2-5 2-2 5-2-5-5-2 5-2z'/%3E%3Ccircle cx='120' cy='40' r='3'/%3E%3Ccircle cx='40' cy='120' r='2.5'/%3E%3Ccircle cx='200' cy='120' r='2'/%3E%3C/g%3E%3C/svg%3E");
+  --stars:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cpath d='M30 20l3 9 9 3-9 3-3 9-3-9-9-3 9-3z' fill='%23fff'/%3E%3Cpath d='M170 60l2 6 6 2-6 2-2 6-2-6-6-2 6-2z' fill='%23FFE600'/%3E%3Cpath d='M95 150l4 11 11 4-11 4-4 11-4-11-11-4 11-4z' fill='%237DF3FF'/%3E%3Cpath d='M200 190l2 5 5 2-5 2-2 5-2-5-5-2 5-2z' fill='%23fff'/%3E%3Cpath d='M215 25l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z' fill='%23FF9BD2'/%3E%3Ccircle cx='120' cy='40' r='3' fill='%23fff'/%3E%3Ccircle cx='40' cy='120' r='2.5' fill='%23FFE600'/%3E%3Ccircle cx='205' cy='118' r='2' fill='%23fff'/%3E%3Ccircle cx='150' cy='215' r='2.5' fill='%237DF3FF'/%3E%3Ccircle cx='60' cy='205' r='2' fill='%23fff'/%3E%3C/svg%3E");
+  --star:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.5l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.7l-6.1 3.4 1.4-6.8-5.1-4.7 6.9-.8z' fill='%23FFE600' stroke='%232D0A4E' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E");
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){
   :root{
-    --ink:#FFF4FF; --muted:#D6BDF3; --paper:#2A1450; --soft:#351A63; --line:#5A3896;
-    --bg1:#1A0833; --bg2:#24104C; --bg3:#0D2B42;
-    --pink:#FF5DB5; --pink-text:#FF8CCB; --purple:#A77BFF; --purple-text:#C7A8FF; --teal:#2FD6E4; --teal-text:#7BE8F2; --on:#1A0833;
-    --blank:#2E1A57; --blank-line:#6F52A8;
-    --shadow:0 5px 0 rgba(0,0,0,.35);
-    --stars:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cg fill='%23FFE86B' fill-opacity='.5'%3E%3Cpath d='M30 20l3 9 9 3-9 3-3 9-3-9-9-3 9-3z'/%3E%3Cpath d='M170 60l2 6 6 2-6 2-2 6-2-6-6-2 6-2z'/%3E%3Cpath d='M95 150l4 11 11 4-11 4-4 11-4-11-11-4 11-4z'/%3E%3Cpath d='M190 185l2 5 5 2-5 2-2 5-2-5-5-2 5-2z'/%3E%3Ccircle cx='120' cy='40' r='3'/%3E%3Ccircle cx='40' cy='120' r='2.5'/%3E%3Ccircle cx='200' cy='120' r='2'/%3E%3C/g%3E%3C/svg%3E");
+    --ink:#FFF4FF; --muted:#D6BDF3; --paper:#24104A; --soft:#33186A; --line:#5A3896;
+    --edge:#E9DBFF; --glass:rgba(10,2,30,.7);
+    --sky:linear-gradient(180deg,#07021C 0%,#1B0A52 38%,#4A0F78 72%,#7A1466 100%);
+    --pink-text:#FF8CCB; --purple-text:#C7A8FF; --teal-text:#7BE8F2;
+    --blank:#2E1A57; --blank-line:#7C5FB8;
+    --shadow:0 6px 0 rgba(0,0,0,.5);
     color-scheme:dark;
   }
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;min-height:100vh;color:var(--ink);font:500 17px/1.4 var(--body);background:var(--bg2)}
-/* the sky is a fixed layer behind the page (a fixed background on body does not hold still on iPhone) */
-body::before{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;background:var(--stars),linear-gradient(165deg,var(--bg1),var(--bg2) 48%,var(--bg3))}
-.wrap{max-width:640px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+body{margin:0;min-height:100vh;color:var(--ink);font:500 17px/1.4 var(--body);background:#6A22E0}
+/* the sky and its stars are fixed layers behind the page (a fixed background on body does not hold still on iPhone) */
+body::before,body::after{content:"";position:fixed;top:0;right:0;bottom:0;left:0}
+body::before{z-index:-2;background:var(--sky)}
+body::after{z-index:-1;background:var(--stars);animation:shimmer 5s ease-in-out infinite}
+.wrap{--p:0;max-width:640px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 h1,h2{font-family:var(--display);margin:0;line-height:1.05}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 button,label,input,select,summary,a{touch-action:manipulation}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--out);outline-offset:2px;box-shadow:0 0 0 7px var(--yellow)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .nojs{margin:16px;padding:16px;border-radius:16px;background:#fff;color:#2D0A4E;border:3px solid #C2127A;font-weight:700}
 
-/* ---------- header ---------- */
-.home{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 15px 0 11px;border:2px solid var(--line);border-radius:999px;background:var(--paper);font-weight:800;font-size:.86rem;color:var(--purple-text);text-decoration:none}
+/* ---------- top bar: the way home, and what sync is doing ---------- */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:42px}
+.home{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 15px 0 11px;border:3px solid var(--out);border-radius:999px;background:var(--yellow);font-weight:800;font-size:.86rem;color:#2D0A4E;text-decoration:none;box-shadow:0 3px 0 rgba(45,10,78,.45)}
 .home span{font-size:1.35em;line-height:1;margin-top:-2px}
-.head{display:flex;flex-direction:column;align-items:center;margin:2px 0 4px;text-align:center}
-.head h1{font-weight:800;font-size:2.7rem;color:var(--pink-text);text-shadow:2px 2px 0 var(--yellow),4px 4px 0 var(--purple);letter-spacing:.01em}
+.sync{display:inline-flex;align-items:center;gap:7px;min-height:32px;margin:0;padding:0 12px;border-radius:999px;background:var(--glass);color:#fff;font-weight:800;font-size:.8rem;white-space:nowrap}
+.led{flex:none;width:10px;height:10px;border-radius:50%;background:var(--yellow)}
+.sync.ok .led{background:var(--lime)}
+.sync.bad .led{background:var(--pink)}
+.sync.off .led{background:var(--orange)}
+.syncwarn{margin:0 0 14px;padding:12px 14px;border:4px solid var(--out);border-radius:20px;background:var(--yellow);color:#2D0A4E;font-weight:700;box-shadow:var(--shadow)}
+.syncwarn p{margin:0}
+.syncwarn .btn{width:100%;margin-top:10px}
+
+/* ---------- the top of the page: title, unicorn, rainbow and score ---------- */
+.head{display:flex;flex-direction:column;align-items:center;margin:0 0 4px;text-align:center}
+.head h1{font-weight:800;font-size:3.1rem;letter-spacing:.01em;color:var(--yellow);filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 5px 0 var(--out))}
+/* rainbow letters: the color is clipped to the words on the inner span, and the outline is drawn on the heading around it */
+@supports ((-webkit-background-clip:text) or (background-clip:text)){ .head h1 span{background:var(--rainbow);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent} }
+.stage{position:relative;width:100%;max-width:372px;height:208px;margin-top:2px}
+/* the rainbow behind the unicorn wakes up as the day gets done (the script sets --p from 0 to 1) */
+.bow{position:absolute;left:0;right:0;bottom:0;height:0;padding-bottom:50%;border-radius:999px 999px 0 0;opacity:calc(.28 + .72*var(--p));transition:opacity .6s ease;background:radial-gradient(circle closest-corner at 50% 100%,transparent 57%,var(--out) 57% 58.4%,#8A2BE2 58.4% 64%,#2F7BFF 64% 70%,#00D0E8 70% 76%,#3DDC4A 76% 82%,#FFE600 82% 88%,#FF8A00 88% 93.5%,#FF2D9A 93.5% 98.6%,var(--out) 98.6% 99.9%,transparent 100%)}
 /* The unicorn shows how the day is going. Two copies sit on top of each other: a blank one, and the colored one,
-   which the script uncovers from the bottom up as boxes get ticked. When everything is done it glows. */
-.uni-box{position:relative;width:176px;height:176px;margin-bottom:2px}
+   which the script uncovers from the bottom up as boxes get ticked. When everything is done it glows and bobs. */
+.uni-box{position:absolute;left:50%;bottom:0;width:196px;height:196px;margin-left:-98px;filter:drop-shadow(0 5px 0 rgba(45,10,78,.35))}
 .uni{position:absolute;top:0;left:0;width:100%;height:100%}
 .uni.color{transition:clip-path .6s ease,-webkit-clip-path .6s ease,filter .6s ease}
 .uni.blank [stroke]{stroke:var(--blank-line)}
 .uni.blank [fill]:not([fill="none"]){fill:var(--blank)}
 .uni.blank [fill].dot{fill:var(--blank-line)}
-.uni-box.all{filter:drop-shadow(0 0 7px rgba(255,214,10,.95)) drop-shadow(0 0 18px rgba(255,62,165,.6))}
+.uni-box.all{filter:drop-shadow(0 0 8px rgba(255,255,255,.95)) drop-shadow(0 0 20px rgba(255,230,0,.85))}
+.uni-box.all .uni{animation:bob 2.2s ease-in-out infinite}
 .uni-box.pop{animation:hop .7s ease}
-.spark{position:absolute;width:26px;height:26px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z' fill='%23FFD60A' stroke='%232D0A4E' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;opacity:0;transform:scale(.4)}
-.spark.a{top:4px;left:-6px}.spark.b{top:46px;right:-12px;width:20px;height:20px}.spark.c{bottom:6px;left:2px;width:18px;height:18px}
+.spark{position:absolute;width:30px;height:30px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z' fill='%23FFE600' stroke='%232D0A4E' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;opacity:0;transform:scale(.4)}
+.spark.a{top:0;left:-16px}.spark.b{top:52px;right:-20px;width:24px;height:24px}.spark.c{bottom:10px;left:-8px;width:20px;height:20px}
 .uni-box.all .spark{animation:twinkle 1.8s ease-in-out infinite}
 .uni-box.all .spark.b{animation-delay:.5s}.uni-box.all .spark.c{animation-delay:1s}
+/* two stickers at the feet of the rainbow: how many are left, and the score */
+.badge{position:absolute;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:84px;height:84px;margin:0;border:4px solid var(--out);border-radius:50%;color:#2D0A4E;font-family:var(--display);font-weight:800;line-height:1;box-shadow:0 5px 0 rgba(45,10,78,.45)}
+.badge b{font-size:2rem;line-height:.9}
+.badge span{font:800 .7rem/1 var(--body);letter-spacing:.05em;text-transform:uppercase}
+.badge.togo{left:0;background:var(--yellow);transform:rotate(-7deg)}
+.badge.pct{right:0;background:#fff;transform:rotate(7deg)}
+.badge.pct b{font-size:1.62rem}
+.bump{animation:bump .45s ease}
+.head.all .badge{background:var(--yellow)}
+.prog{width:100%;margin-top:12px}
+.track{position:relative;height:40px;margin:0 20px}
+.bar{position:absolute;left:0;right:0;top:9px;height:22px;border:3px solid var(--out);border-radius:999px;background:#fff;overflow:hidden}
+/* the whole rainbow is as wide as the bar, and the fill uncovers it from the left */
+.fill{height:100%;width:0;background:var(--rainbow) left center/calc(100% / max(var(--p),.01)) 100% no-repeat;transition:width .5s ease}
+/* four prizes along the bar, at a quarter, half, three quarters and the end */
+.mile{position:absolute;top:1px;display:flex;align-items:center;justify-content:center;width:38px;height:38px;margin-left:-19px;border:3px solid var(--out);border-radius:50%;background:#E6DAF5}
+.mile svg{width:22px;height:22px;opacity:.3;filter:grayscale(1)}
+.mile.got{background:#fff}
+.mile.got svg{opacity:1;filter:none}
+.mile.new{animation:hop .7s ease}
+.say{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 8px;margin-top:8px}
+.say p{margin:0;padding:3px 13px;border-radius:999px;font-weight:800}
+#prog-text{border:3px solid var(--out);background:#fff;color:#2D0A4E}
+.cheer{background:var(--glass);color:#fff}
+/* a small copy of the score that stays at the top of the screen once the big one has scrolled away */
+.mini{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;z-index:5;display:flex;align-items:center;gap:10px;width:calc(100% - 32px);max-width:320px;padding:6px 14px 6px 8px;border:3px solid var(--out);border-radius:999px;background:#fff;color:#2D0A4E;box-shadow:0 4px 0 rgba(45,10,78,.45);transform:translateX(-50%)}
+.mini .bar{position:relative;top:0;display:block;flex:1;height:18px;border-width:2px}
+.mini .fill{display:block}
+.mini b{min-width:2.9em;font:800 1.15rem/1 var(--display);text-align:right}
+.whenbar{display:flex;align-items:center;gap:10px;min-height:44px;margin:10px 0 10px}
+.when{flex:1;min-width:0;margin:0;padding:8px 12px;border-radius:999px;background:var(--glass);color:#fff;font-weight:800;text-align:center}
+.when b{display:inline-block;margin-right:7px;padding:1px 10px;border-radius:999px;background:var(--yellow);color:#2D0A4E;font-weight:800;font-size:.82rem;vertical-align:1px}
+.back{flex:none;min-height:44px;padding:0 15px;border:3px solid var(--out);border-radius:999px;background:var(--yellow);color:#2D0A4E;font-weight:800;font-size:.9rem}
 @keyframes hop{0%{transform:scale(1)}35%{transform:scale(1.13) rotate(-5deg)}65%{transform:scale(.97) rotate(3deg)}100%{transform:scale(1)}}
+@keyframes bump{0%{scale:1}45%{scale:1.2}100%{scale:1}}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-7px) rotate(2deg)}}
 @keyframes twinkle{0%,100%{opacity:.25;transform:scale(.6)}50%{opacity:1;transform:scale(1.05)}}
-.whenbar{display:flex;align-items:center;gap:10px;min-height:42px;margin:0 0 10px}
-.when{flex:1;min-width:0;margin:0;font-weight:700;color:var(--muted);text-align:center}
-.back{flex:none;min-height:42px;padding:0 15px;border:0;border-radius:999px;background:var(--pink-text);color:var(--on);font-weight:800;font-size:.9rem}
-.when b{display:inline-block;margin-right:6px;padding:1px 10px;border-radius:999px;background:var(--purple);color:var(--on);font-weight:800;font-size:.82rem;vertical-align:1px}
+@keyframes shimmer{0%,100%{opacity:.5}50%{opacity:1}}
 
 /* ---------- cards ---------- */
-.card{margin:0 0 16px;padding:14px;border:3px solid transparent;border-radius:22px;background:linear-gradient(var(--paper),var(--paper)) padding-box,var(--rainbow) border-box;box-shadow:var(--shadow)}
-.card h2{display:flex;align-items:center;gap:8px;font-weight:800;font-size:1.45rem;color:var(--purple-text)}
-.card h2 svg{width:26px;height:26px;flex:none}
-.card h2 .count{margin-left:auto;font:800 .9rem/1 var(--body);color:var(--muted);white-space:nowrap}
+.card{margin:0 0 18px;padding:14px;border:4px solid transparent;border-radius:26px;background:linear-gradient(var(--paper),var(--paper)) padding-box,var(--rainbow) border-box;box-shadow:var(--shadow)}
+.card h2{display:flex;align-items:center;gap:8px;margin:-14px -14px 4px;padding:9px 14px 7px;border-radius:21px 21px 0 0;font-weight:800;font-size:1.5rem;color:#2D0A4E;background:var(--band,var(--yellow))}
+#sec-p{--band:linear-gradient(90deg,#FFE600,#FFA51F 55%,#FF7CBE)}
+#sec-r{--band:linear-gradient(90deg,#74E66F,#1FD6EC 55%,#9DBBFF)}
+#sec-p h2 svg path{fill:#fff}
+.card h2 svg{width:28px;height:28px;flex:none}
+.card h2 .count{margin-left:auto;padding:4px 11px;border:2px solid var(--out);border-radius:999px;background:#fff;font:800 .86rem/1 var(--body);color:#2D0A4E;white-space:nowrap}
+.card h2 .count:empty{display:none}
 .note{margin:8px 0 0;font-size:.92rem;color:var(--muted)}
-.warn{margin:0 0 16px;padding:12px 14px;border-radius:16px;background:var(--paper);border:3px solid var(--pink-text);font-weight:700}
+.warn{margin:0 0 16px;padding:12px 14px;border-radius:20px;background:#fff;color:#2D0A4E;border:4px solid #C2127A;font-weight:700}
 
 /* ---------- date bar and week strip ---------- */
 .datebar{display:grid;grid-template-columns:48px 1fr 48px;gap:8px;align-items:center}
-.datebar button,.datebar input{min-height:46px;border:2px solid var(--line);border-radius:14px;background:var(--soft)}
+.datebar button,.datebar input{min-height:46px;border:3px solid var(--line);border-radius:14px;background:var(--soft)}
 .datebar .nav{font-size:1.5rem;font-weight:800;line-height:1;color:var(--purple-text);padding:0 0 3px}
 .datebar input{width:100%;min-width:0;padding:0 10px;font-weight:700;text-align:center}
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:10px}
-.week button{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;min-height:58px;padding:7px 0 9px;border:2px solid var(--line);border-radius:14px;background:var(--paper)}
+.week button{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;min-height:58px;padding:7px 0 9px;border:3px solid var(--line);border-radius:16px;background:var(--paper)}
 .week .dow{font-size:.72rem;font-weight:800;letter-spacing:.04em;color:var(--muted)}
 .week .num{font:800 1.2rem/1.1 var(--display)}
-.week .now{border-color:var(--pink-text);border-width:3px}
-.week .sel{background:var(--purple);border-color:var(--purple)}
-.week .sel .dow,.week .sel .num{color:var(--on)}
-.week .dot{position:absolute;bottom:4px;width:6px;height:6px;border-radius:50%;background:var(--pink)}
+.week .now{border-color:var(--pink)}
+.week .sel{background:var(--go);border-color:var(--edge)}
+.week .sel .dow,.week .sel .num{color:#fff}
+.week .dot{position:absolute;bottom:4px;width:7px;height:7px;border-radius:50%;background:var(--pink)}
 .week .sel .dot{background:var(--yellow)}
 
-/* ---------- progress ---------- */
-.prog{display:flex;align-items:center;gap:12px;margin-top:12px}
-.bar{position:relative;flex:1;height:18px;border-radius:999px;background:var(--soft);border:2px solid var(--line);overflow:hidden}
-.fill{height:100%;width:0;border-radius:999px;background:var(--rainbow);transition:width .35s ease}
-.prog p{margin:0;font-weight:800;white-space:nowrap}
-
-/* ---------- task rows ---------- */
-ul.list{list-style:none;margin:10px 0 0;padding:0}
-.row{display:flex;align-items:flex-start;gap:4px;border-top:2px dashed var(--line)}
+/* ---------- task rows: each row takes the next color of the rainbow ---------- */
+ul.list{list-style:none;margin:6px 0 0;padding:0}
+.row{display:flex;align-items:flex-start;gap:4px;border-top:2px dashed var(--line);--c:#FF2D9A}
 .row:first-child{border-top:0}
-.chk{flex:none;display:flex;align-items:center;justify-content:center;width:52px;min-height:54px;margin-left:-8px;cursor:pointer}
-.chk input{appearance:none;-webkit-appearance:none;width:34px;height:34px;margin:0;border:3px solid var(--purple);border-radius:11px;background:var(--paper);cursor:pointer;transition:transform .12s}
-.chk input:checked{border-color:var(--pink);background:var(--pink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%23fff' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/26px no-repeat}
+.row:nth-child(6n+2){--c:#FF8A00}
+.row:nth-child(6n+3){--c:#FFD600}
+.row:nth-child(6n+4){--c:#3DDC4A}
+.row:nth-child(6n+5){--c:#00D0E8}
+.row:nth-child(6n){--c:#B57BFF}
+.chk{flex:none;display:flex;align-items:center;justify-content:center;width:54px;min-height:56px;margin-left:-8px;cursor:pointer}
+.chk input{appearance:none;-webkit-appearance:none;width:38px;height:38px;margin:0;border:3px solid var(--edge);border-radius:13px;background:var(--paper);background:color-mix(in srgb,var(--c) 30%,var(--paper));cursor:pointer;transition:transform .12s}
+.chk input:checked{border-color:var(--out);background:var(--c) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%232D0A4E' stroke-width='3.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/28px no-repeat}
 .chk input:active{transform:scale(.9)}
-.ttl{flex:1;min-width:0;min-height:54px;padding:9px 0;border:0;background:none;text-align:left;font-weight:700;font-size:1.06rem;line-height:1.3;overflow-wrap:anywhere}
+.chk input.tick{animation:tick .4s ease}
+@keyframes tick{0%{transform:scale(.6) rotate(-14deg)}60%{transform:scale(1.2) rotate(6deg)}100%{transform:scale(1)}}
+.ttl{flex:1;min-width:0;min-height:56px;padding:10px 0;border:0;background:none;text-align:left;font-weight:700;font-size:1.08rem;line-height:1.3;overflow-wrap:anywhere}
 .row.done .ttl .name{text-decoration:line-through;text-decoration-thickness:2px;color:var(--muted)}
+/* a finished row earns a star */
+.row.done::after{content:"";flex:none;width:28px;height:28px;margin:14px 0 0 2px;background:var(--star) center/contain no-repeat}
 .tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
 .tag{display:inline-block;padding:1px 9px;border-radius:999px;font-size:.76rem;font-weight:800;background:var(--soft);border:2px solid var(--line);color:var(--muted)}
 .tag.late{color:var(--pink-text);border-color:var(--pink-text)}
@@ -128,11 +190,11 @@ ul.list{list-style:none;margin:10px 0 0;padding:0}
 
 /* ---------- adding ---------- */
 form.add{display:flex;gap:8px;margin-top:12px}
-form.add input{flex:1;min-width:0;min-height:48px;padding:0 14px;border:2px solid var(--line);border-radius:14px;background:var(--soft)}
-.btn{min-height:48px;padding:0 18px;border:0;border-radius:14px;background:var(--purple);color:var(--on);font-weight:800}
-.btn.pink{background:var(--pink-text)}
-.btn.plain{background:var(--soft);color:var(--purple-text);border:2px solid var(--line)}
-.btn.danger{background:var(--paper);color:var(--pink-text);border:2px solid var(--pink-text)}
+form.add input{flex:1;min-width:0;min-height:50px;padding:0 14px;border:3px solid var(--line);border-radius:16px;background:var(--soft)}
+.btn{min-height:50px;padding:0 18px;border:0;border-radius:16px;background:var(--go);color:#fff;font-weight:800;box-shadow:0 3px 0 rgba(45,10,78,.4)}
+.btn.pink{background:#C2127A}
+.btn.plain{background:var(--soft);color:var(--purple-text);border:2px solid var(--line);box-shadow:none}
+.btn.danger{background:var(--paper);color:var(--pink-text);border:2px solid var(--pink-text);box-shadow:none}
 .more{min-height:44px;margin-top:4px;padding:8px 2px;border:0;background:none;font-weight:800;font-size:.9rem;color:var(--purple-text);text-decoration:underline}
 
 /* ---------- backup and import ---------- */
@@ -144,11 +206,11 @@ details.card[open]{padding-bottom:14px}
 textarea{width:100%;min-height:96px;margin-top:10px;padding:10px 12px;border:2px solid var(--line);border-radius:14px;background:var(--soft);font-size:16px}
 .msg{margin:10px 0 0;font-weight:800;color:var(--teal-text)}
 .msg.bad{color:var(--pink-text)}
-.foot{margin:6px 4px 0;font-size:.85rem;color:var(--muted);text-align:center}
+.foot{width:-moz-fit-content;width:fit-content;margin:6px auto 0;padding:3px 13px;border-radius:999px;background:var(--glass);color:#fff;font-size:.8rem;font-weight:700;text-align:center}
 
 /* ---------- the edit sheet ---------- */
-.veil{position:fixed;top:0;right:0;bottom:0;left:0;z-index:10;display:flex;align-items:flex-end;justify-content:center;background:rgba(45,10,78,.55)}
-.sheet{width:100%;max-width:640px;max-height:92vh;overflow:auto;margin:0;padding:18px max(18px,env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));border-radius:24px 24px 0 0;background:var(--paper);border-top:5px solid var(--pink)}
+.veil{position:fixed;top:0;right:0;bottom:0;left:0;z-index:10;display:flex;align-items:flex-end;justify-content:center;background:rgba(45,10,78,.6)}
+.sheet{width:100%;max-width:640px;max-height:92vh;overflow:auto;margin:0;padding:18px max(18px,env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));border-radius:26px 26px 0 0;background:var(--paper);border-top:6px solid var(--pink)}
 .sheet h2{font-size:1.5rem;color:var(--purple-text);margin-bottom:6px}
 .sheet label{display:block;margin-top:12px;font-weight:800;font-size:.9rem;color:var(--muted)}
 .sheet input[type=text],.sheet input[type=date],.sheet input[type=number],.sheet select{display:block;width:100%;min-height:48px;margin-top:4px;padding:0 12px;border:2px solid var(--line);border-radius:14px;background:var(--soft);font-weight:700;color:var(--ink)}
@@ -157,42 +219,84 @@ textarea{width:100%;min-height:96px;margin-top:10px;padding:10px 12px;border:2px
 .zone{margin-top:18px;padding-top:12px;border-top:2px dashed var(--line)}
 .zone .btn{width:100%;margin-top:8px}
 
-@media (max-width:350px){ .head h1{font-size:2.2rem} .uni-box{width:146px;height:146px} .two{grid-template-columns:1fr 90px} }
-@media (prefers-reduced-motion:reduce){ *{transition:none!important;animation:none!important} .uni-box.all .spark{opacity:1;transform:none} }
-@media print{ body{background:#fff} body::before,.home,.back,.datebar,.week,form.add,.more,details.card,.veil{display:none!important} .card{box-shadow:none} }
+/* ---------- the party when everything is done, and the little stars that fly from a ticked box ---------- */
+.party{position:fixed;top:0;right:0;bottom:0;left:0;z-index:20;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:20px;text-align:center;background:radial-gradient(circle at 50% 40%,#FFE600 0,#FF8A00 20%,#FF2D9A 45%,#8A2BE2 72%,#2B0F8C 100%)}
+.rays{position:absolute;top:0;right:0;bottom:0;left:0;background:repeating-conic-gradient(from 0deg at 50% 40%,rgba(255,255,255,.3) 0 10deg,transparent 10deg 20deg);animation:shimmer 2.6s ease-in-out infinite}
+.party-in{position:relative;display:flex;flex-direction:column;align-items:center;max-width:420px}
+.party-uni{position:relative;width:250px;height:250px;max-width:66vw;max-height:66vw;filter:drop-shadow(0 0 10px #fff) drop-shadow(0 8px 0 rgba(45,10,78,.4));animation:bob 1.7s ease-in-out infinite}
+.party h2{margin-top:4px;font-weight:800;font-size:5rem;color:var(--yellow);filter:drop-shadow(3px 0 0 var(--out)) drop-shadow(-3px 0 0 var(--out)) drop-shadow(0 3px 0 var(--out)) drop-shadow(0 -3px 0 var(--out)) drop-shadow(0 6px 0 var(--out))}
+.party p{margin:10px 0 18px;padding:6px 18px;border:3px solid var(--out);border-radius:999px;background:#fff;color:#2D0A4E;font-weight:800;font-size:1.15rem}
+.btn.big{min-height:60px;padding:0 38px;border:4px solid var(--out);border-radius:999px;background:var(--yellow);color:#2D0A4E;font:800 1.5rem/1 var(--display);box-shadow:0 6px 0 rgba(45,10,78,.5)}
+.bit{position:fixed;z-index:30;width:16px;height:16px;margin:-8px 0 0 -8px;pointer-events:none;-webkit-clip-path:polygon(50% 0,62% 36%,100% 38%,70% 60%,80% 96%,50% 75%,20% 96%,30% 60%,0 38%,38% 36%);clip-path:polygon(50% 0,62% 36%,100% 38%,70% 60%,80% 96%,50% 75%,20% 96%,30% 60%,0 38%,38% 36%)}
+.bit.pop{animation:burst .8s ease-out forwards}
+.bit.fall{position:absolute;top:-30px;animation:fall 3s linear infinite}
+@keyframes burst{0%{transform:translate(0,0) scale(.4);opacity:1}70%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(1.15);opacity:0}}
+@keyframes fall{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(calc(100vh + 60px)) rotate(540deg)}}
+
+@media (max-width:350px){ .head h1{font-size:2.5rem} .stage{height:186px} .uni-box{width:170px;height:170px;margin-left:-85px} .badge{width:68px;height:68px} .badge b{font-size:1.6rem} .badge.pct b{font-size:1.28rem} .badge span{font-size:.6rem} .card h2{font-size:1.28rem} .two{grid-template-columns:1fr 90px} .party h2{font-size:4rem} }
+@media (prefers-reduced-motion:reduce){ *{transition:none!important;animation:none!important} .uni-box.all .spark{opacity:1;transform:none} body::after{opacity:.8} .bit{display:none} }
+@media print{ body{background:#fff} body::before,body::after,.topbar,.stage,.track,.cheer,.mini,.back,.datebar,.week,form.add,.more,details.card,.veil,.party,.bit,.syncwarn{display:none!important} .head h1{filter:none} .head h1 span{-webkit-text-fill-color:#2D0A4E;background:none} .when{background:none;color:#2D0A4E} .card{box-shadow:none} }
 </style>
 </head>
 <body>
 <noscript><p class="nojs">This planner needs JavaScript to show and check off tasks. Open this page in Safari or Chrome, not in a file preview.</p></noscript>
 
 <div class="wrap" id="wrap">
-  <a class="home" href="https://calvinproulx-ai.github.io/family-hq/"><span aria-hidden="true">‹</span>Family HQ</a>
-  <header class="head">
-    <div class="uni-box" id="uni-box" aria-hidden="true">
-    <!-- an original drawing: keep it original if it is ever redrawn -->
+  <div class="topbar">
+    <a class="home" href="https://calvinproulx-ai.github.io/family-hq/"><span aria-hidden="true">‹</span>Family HQ</a>
+    <p class="sync" id="sync-chip" hidden><span class="led" aria-hidden="true"></span><span id="sync-text"></span></p>
+  </div>
+  <header class="head" id="hero">
+    <h1><span>Tay To Do</span></h1>
+    <div class="stage" aria-hidden="true">
+    <div class="bow"></div>
+    <div class="uni-box" id="uni-box">
+    <!-- an original drawing: keep it original if it is ever redrawn (no copies of artwork, characters or logos from books, stickers or shows) -->
     <svg class="uni color" id="uni" viewBox="0 0 120 120">
       <g stroke="#2D0A4E" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
-        <circle cx="52" cy="27" r="13" fill="#7B2FF7"/>
-        <circle cx="37" cy="38" r="14" fill="#FF3EA5"/>
-        <circle cx="27" cy="55" r="14" fill="#FF8A00"/>
-        <circle cx="24" cy="74" r="14" fill="#FFD60A"/>
-        <circle cx="30" cy="93" r="13" fill="#2BD9C0"/>
-        <path d="M71 31 L86 3 L89 33 Z" fill="#FFD60A"/>
-        <path d="M76 22l11 2M80 14l7 2" fill="none" stroke-width="2.5"/>
+        <path d="M54 24 C40 6 16 10 9 30 C20 21 34 24 44 38 Z" fill="#8A2BE2"/>
+        <path d="M46 34 C30 22 8 32 5 52 C16 43 30 44 40 54 Z" fill="#2F7BFF"/>
+        <path d="M42 48 C26 42 6 54 6 75 C16 64 30 64 40 70 Z" fill="#00D0E8"/>
+        <path d="M41 62 C26 60 9 75 12 96 C19 83 32 80 42 84 Z" fill="#3DDC4A"/>
+        <path d="M42 78 C30 80 17 95 24 113 C28 100 38 95 48 97 Z" fill="#FFE600"/>
+        <path d="M47 92 C39 99 35 110 44 118 C44 109 50 103 58 102 Z" fill="#FF8A00"/>
+        <path d="M70 32 L75.4 23 L89.4 24.4 L90 34 Z" fill="#FFE600"/>
+        <path d="M75.4 23 L79.9 15.5 L88.9 16.4 L89.4 24.4 Z" fill="#FF8A00"/>
+        <path d="M79.9 15.5 L84 8.6 L88.4 9 L88.9 16.4 Z" fill="#FF2D9A"/>
+        <path d="M84 8.6 L88 2 L88.4 9 Z" fill="#8A2BE2"/>
         <path d="M54 37 L50 14 L69 29 Z" fill="#fff"/>
+        <path d="M56 31 L54.5 21 L62 27 Z" fill="#FF9BD2" stroke="none"/>
         <path d="M41 62 C41 40 58 28 76 29 C92 30 101 44 102 56 C111 62 115 74 111 84 C107 95 95 99 85 95 C78 105 62 108 51 101 C43 95 41 78 41 62 Z" fill="#fff"/>
+        <path d="M57 33 C64 24 78 26 83 38 C75 33 68 35 63 42 Z" fill="#FF2D9A"/>
         <path d="M68 60 q7 -8 15 0" fill="none"/>
-        <path d="M68 60l-4-3M83 60l4-3" fill="none" stroke-width="2.5"/>
+        <path d="M68 60l-4-3M75.5 56.5v-4.5M83 60l4-3" fill="none" stroke-width="2.5"/>
         <path d="M93 87 q6 4 11 -1" fill="none"/>
       </g>
       <circle cx="70" cy="76" r="6.5" fill="#FF9BD2"/>
       <circle class="dot" cx="103" cy="77" r="2.2" fill="#2D0A4E"/>
-      <path d="M100 12l2.5 6.5 6.5 2.5-6.5 2.5-2.5 6.5-2.5-6.5-6.5-2.5 6.5-2.5z" fill="#FF3EA5" stroke="#2D0A4E" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M104 10l2.5 6.5 6.5 2.5-6.5 2.5-2.5 6.5-2.5-6.5-6.5-2.5 6.5-2.5z" fill="#FFE600" stroke="#2D0A4E" stroke-width="2" stroke-linejoin="round"/>
     </svg>
     <span class="spark a"></span><span class="spark b"></span><span class="spark c"></span>
     </div>
-    <h1>Tay To Do</h1>
+    <p class="badge togo" id="togo"><b id="togo-n"></b><span id="togo-w"></span></p>
+    <p class="badge pct" id="pct"><b id="pct-n"></b><span>done</span></p>
+    </div>
+    <div class="prog">
+      <div class="track" aria-hidden="true">
+        <div class="bar"><div class="fill" id="fill"></div></div>
+        <span class="mile" data-at="25" style="left:25%"><svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.7l-6.1 3.4 1.4-6.8-5.1-4.7 6.9-.8z" fill="#FFE600" stroke="#2D0A4E" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
+        <span class="mile" data-at="50" style="left:50%"><svg viewBox="0 0 24 24"><path d="M12 20.5s-8-4.9-8-10.6C4 6.7 6.3 4.5 9 4.5c1.3 0 2.4.6 3 1.5.6-.9 1.7-1.5 3-1.5 2.7 0 5 2.2 5 5.4 0 5.7-8 10.6-8 10.6z" fill="#FF2D9A" stroke="#2D0A4E" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
+        <span class="mile" data-at="75" style="left:75%"><svg viewBox="0 0 24 24"><path d="M6.5 4h11l4 5.5L12 21 2.5 9.5z" fill="#00D0E8" stroke="#2D0A4E" stroke-width="1.8" stroke-linejoin="round"/><path d="M2.5 9.5h19M9 4l-1.5 5.5L12 21l4.5-11.5L15 4" fill="none" stroke="#2D0A4E" stroke-width="1.3" stroke-linejoin="round"/></svg></span>
+        <span class="mile" data-at="100" style="left:100%"><svg viewBox="0 0 24 24"><path d="M3.5 19h17l1.3-11.5-5.6 4.3L12 4.5l-4.2 7.3-5.6-4.3z" fill="#FF8A00" stroke="#2D0A4E" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="14.6" r="1.7" fill="#FF2D9A" stroke="#2D0A4E"/></svg></span>
+      </div>
+      <div class="say"><p id="prog-text" aria-live="polite"></p><p class="cheer" id="cheer"></p></div>
+    </div>
   </header>
+  <div class="syncwarn" id="sync-warn" role="status" hidden>
+    <p id="sync-warn-text"></p>
+    <button type="button" class="btn" id="sync-fix"></button>
+  </div>
+  <div class="mini" id="mini" aria-hidden="true" hidden><span class="bar"><span class="fill" id="mini-fill"></span></span><b id="mini-n"></b></div>
   <div class="whenbar"><p class="when" id="when"></p><button type="button" class="back" id="today" hidden>Back to today</button></div>
 
   <div class="warn" id="warn" hidden></div>
@@ -205,10 +309,6 @@ textarea{width:100%;min-height:96px;margin-top:10px;padding:10px 12px;border:2px
       <button type="button" class="nav" id="next" aria-label="Next day">›</button>
     </div>
     <div class="week" id="week"></div>
-    <div class="prog">
-      <div class="bar" aria-hidden="true"><div class="fill" id="fill"></div></div>
-      <p id="prog-text" aria-live="polite"></p>
-    </div>
   </section>
 
   <section class="card" id="sec-p">
@@ -261,6 +361,16 @@ textarea{width:100%;min-height:96px;margin-top:10px;padding:10px 12px;border:2px
   <p class="foot" id="foot"></p>
 </div>
 
+<div class="party" id="party" role="dialog" aria-modal="true" aria-labelledby="party-h" hidden>
+  <div class="rays" aria-hidden="true"></div>
+  <div class="party-in">
+    <div class="party-uni" id="party-uni" aria-hidden="true"></div>
+    <h2 id="party-h">100%!</h2>
+    <p id="party-text"></p>
+    <button type="button" class="btn big" id="party-ok">Hooray!</button>
+  </div>
+</div>
+
 <div class="veil" id="veil" hidden>
   <form class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-h" autocomplete="off">
     <h2 id="sh-h"></h2>
@@ -299,7 +409,7 @@ textarea{width:100%;min-height:96px;margin-top:10px;padding:10px 12px;border:2px
 (function () {
   'use strict';
   // Raise this on every publish (the date, then a counter). It shows at the foot of the page.
-  var VERSION = '2026.12.08.6';
+  var VERSION = '2026.12.08.7';
   var APP = 'tay-to-do';
   var KEY = 'tay:data';               // where the list is kept in this browser
   var ZONE = 'America/New_York';      // the calendar the planner lives by, wherever the phone is
@@ -440,17 +550,119 @@ textarea{width:100%;min-height:96px;margin-top:10px;padding:10px 12px;border:2px
   var uni = $('#uni'), uniBox = $('#uni-box'), lastShare = null;
   (function () { var b = uni.cloneNode(true); b.removeAttribute('id'); b.setAttribute('class', 'uni blank'); uniBox.insertBefore(b, uni); })();
   uniBox.addEventListener('animationend', function (e) { if (e.target === uniBox) uniBox.classList.remove('pop'); });
+  var hero = $('#hero'), wrap = $('#wrap'), mini = $('#mini'), miles = [].slice.call(document.querySelectorAll('.mile')), tapAt = 0, away = false;
+  function cheerFor(got, total) {
+    var left = total - got, share = total ? got / total : 0;
+    if (!total) return 'A free day. Enjoy it!';
+    if (!got) return 'Wake up the rainbow!';
+    if (!left) return 'The unicorn is sparkling!';
+    if (left === 1) return 'Just one more!';
+    return share >= 0.75 ? 'Almost there!' : share >= 0.5 ? 'Over halfway!' : share >= 0.25 ? 'Great start!' : 'Here we go!';
+  }
   function colorIn(got, total) {
     var share = total ? got / total : 1;                       // a day with nothing on it is a happy day
-    // the drawing reaches from 1% to 90% of its box, so the cut travels between those: any progress shows, and only all of it shows the horn
-    var cut = share >= 1 ? 'none' : 'inset(' + Math.round((1 + (1 - share) * 89) * 10) / 10 + '% 0 0 0)';
+    // the colored copy is uncovered from the bottom up: the tips of the mane first, the horn last
+    var cut = share >= 1 ? 'none' : 'inset(' + Math.round((1 - share) * 1000) / 10 + '% 0 0 0)';
     uni.style.webkitClipPath = cut; uni.style.clipPath = cut;
     uni.style.filter = share >= 1 ? 'saturate(1.15) brightness(1.04)' : 'saturate(' + (0.72 + 0.28 * share).toFixed(2) + ')';   // brighter as it fills
-    var all = total > 0 && got === total;
-    if (all && lastShare !== null && lastShare < 1) uniBox.classList.add('pop');       // one little hop when the last box is ticked
+    var all = total > 0 && got === total, first = lastShare === null;
+    if (all && !first && lastShare < 1) uniBox.classList.add('pop');       // one little hop when the last box is ticked
     uniBox.classList.toggle('all', all);
+    // the score around it: the rainbow, the two stickers, the four prizes and a cheer
+    wrap.style.setProperty('--p', share.toFixed(3));
+    hero.classList.toggle('all', all);
+    $('#togo').hidden = $('#pct').hidden = !total;
+    $('#togo-n').textContent = all ? '★' : String(total - got);
+    $('#togo-w').textContent = all ? 'Yay!' : 'to go';
+    var pct = (all ? 100 : got ? Math.max(1, Math.floor(100 * got / total)) : 0) + '%';                  // 100 only when every box is ticked
+    $('#pct-n').textContent = $('#mini-n').textContent = pct;
+    $('#mini-fill').style.width = total ? (100 * got / total).toFixed(1) + '%' : '0';
+    mini.hidden = !(away && total);
+    miles.forEach(function (m) {
+      var at = Number(m.dataset.at) / 100, on = total > 0 && share >= at;
+      m.classList.toggle('new', on && !first && lastShare < at);           // a prize hops when it is won
+      m.classList.toggle('got', on);
+    });
+    $('#cheer').textContent = cheerFor(got, total);
+    if (!first && share !== lastShare) [$('#pct'), mini].forEach(function (b) { b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); });
+    if (all && !first && lastShare < 1 && Date.now() - tapAt < 3000) party(total);   // only for a box ticked on this device, not for news from another one
     lastShare = share;
   }
+
+  // the small score appears when the big rainbow bar is off the screen
+  if (window.IntersectionObserver) new IntersectionObserver(function (es) {
+    away = !es[es.length - 1].isIntersecting;
+    mini.hidden = !(away && $('#pct-n').textContent && !$('#pct').hidden);
+  }).observe($('.track'));
+
+  // ---------- little rewards ----------
+  var COLORS = ['#FF2D9A', '#FF8A00', '#FFE600', '#3DDC4A', '#00D0E8', '#2F7BFF', '#B57BFF'];
+  var calm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function burst(x, y) {                                       // stars fly out of a box when it is ticked
+    if (calm) return;
+    for (var i = 0; i < 12; i++) (function (s) {
+      var a = i / 12 * 6.283 + Math.random() * 0.5, d = 44 + Math.random() * 46;
+      s.style.cssText = 'left:' + x + 'px;top:' + y + 'px;background:' + COLORS[i % 7] + ';--dx:' + Math.round(Math.cos(a) * d) + 'px;--dy:' + Math.round(Math.sin(a) * d - 16) + 'px;--r:' + Math.round(Math.random() * 360) + 'deg';
+      document.body.append(s);
+      setTimeout(function () { s.remove(); }, 1000);
+    })(el('i', 'bit pop'));
+  }
+  // heard on the way down, before the list is redrawn, while the box is still where the finger was
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (!t || !t.matches || !t.matches('.chk input')) return;
+    tapAt = Date.now();
+    if (t.checked) { var r = t.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2); }
+  }, true);
+  var partyBox = $('#party');
+  function party(n) {                                          // everything is done: the whole screen celebrates
+    var pic = $('#party-uni');
+    if (!pic.firstChild) { var c = uni.cloneNode(true); c.removeAttribute('id'); c.removeAttribute('style'); c.setAttribute('class', 'uni'); pic.append(c); }
+    $('#party-text').textContent = (n === 1 ? 'It is done.' : 'All ' + n + ' done.') + ' Great teamwork!';
+    if (!calm) for (var i = 0; i < 34; i++) {
+      var s = el('i', 'bit fall'), w = 12 + Math.round(Math.random() * 14);
+      s.style.cssText = 'left:' + Math.round(Math.random() * 100) + '%;width:' + w + 'px;height:' + w + 'px;background:' + COLORS[i % 7] + ';animation-duration:' + (2.4 + Math.random() * 2.4).toFixed(2) + 's;animation-delay:-' + (Math.random() * 4).toFixed(2) + 's';
+      partyBox.append(s);
+    }
+    partyBox.hidden = false;
+    setTimeout(function () { if (!partyBox.hidden) $('#party-ok').focus(); }, 60);
+  }
+  function endParty() {
+    if (partyBox.hidden) return;
+    partyBox.hidden = true;
+    [].slice.call(partyBox.querySelectorAll('.bit')).forEach(function (b) { b.remove(); });
+  }
+  $('#party-ok').addEventListener('click', endParty);
+  partyBox.addEventListener('click', function (e) { if (e.target === partyBox || e.target.className === 'rays') endParty(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') endParty(); });
+
+  // ---------- showing what sync is doing ----------
+  // The sync code at the bottom of this script writes one line about itself into #sync-status, inside the hidden Backup section.
+  // This part only reads that line and shows it at the top of the page. It never changes what sync does.
+  var syncDownAt = 0;
+  function syncLook() {
+    var src = $('#sync-status'), chip = $('#sync-chip'), box = $('#sync-warn');
+    if (!src) { chip.hidden = box.hidden = true; return; }
+    var s = src.textContent.trim(), m = s.match(/(\d{1,2}:\d{2})(?::\d{2})?\s*([AP]M)?/i), at = m ? ' ' + m[1] + (m[2] ? ' ' + m[2].toUpperCase() : '') : '';
+    var gone = /^Disconnected/.test(s);
+    var kind = /^(Synced|Automatically saved|Automatic sync connected)/.test(s) ? 'ok' : /^Sync paused/.test(s) ? 'bad' : gone || /^Sync not completed/.test(s) ? 'off' : 'wait';
+    var word = kind === 'ok' ? (/^Automatically saved/.test(s) ? 'Saved' : 'Synced') + at : kind === 'bad' ? 'Sync paused' : gone ? 'Sync is off' : kind === 'off' ? 'Not synced' : s ? s.slice(0, 26) : 'Connecting…';
+    chip.hidden = false; chip.className = 'sync ' + kind; chip.title = s;
+    if ($('#sync-text').textContent !== word) $('#sync-text').textContent = word;
+    if (kind === 'off' && !gone) { if (!syncDownAt) syncDownAt = Date.now(); } else syncDownAt = 0;
+    var stuck = kind === 'off' && !gone && Date.now() - syncDownAt >= 20000;   // one missed try is not worth a notice; the next one, 15 seconds later, is
+    var text = kind === 'bad' ? 'Sync is paused on this device, so changes made here are not being shared. Load the shared list to get back in step. Anything changed only on this device since the pause will be replaced by the shared list, and a recovery copy is kept.'
+      : stuck ? 'This device cannot reach the shared list right now. It keeps trying by itself. Keep this page open until the top of the page says Synced or Saved, so nothing ticked here is lost.' : '';
+    box.hidden = !text;
+    if (text && $('#sync-warn-text').textContent !== text) {
+      $('#sync-warn-text').textContent = text;
+      $('#sync-fix').textContent = kind === 'bad' ? 'Load the shared list' : 'Try again now';
+      $('#sync-fix').dataset.go = kind === 'bad' ? '#sync-pull' : '#sync-push';
+    }
+  }
+  $('#sync-fix').addEventListener('click', function () { var b = this.dataset.go && $(this.dataset.go); if (b) b.click(); });
+  if (window.MutationObserver) new MutationObserver(syncLook).observe($('#tools'), {childList: true, subtree: true, characterData: true});
+  syncLook();
   function render() {
     var it = itemsFor(view), D = view;
     $('#date').value = D;
@@ -538,7 +750,7 @@ textarea{width:100%;min-height:96px;margin-top:10px;padding:10px 12px;border:2px
     $('#foot').textContent = 'Version ' + VERSION;
     $('#today').hidden = view === today;
 
-    if (keepFocus) { var f = document.querySelector('input[data-key="' + keepFocus + '"]'); if (f) f.focus(); keepFocus = null; }
+    if (keepFocus) { var f = document.querySelector('input[data-key="' + keepFocus + '"]'); if (f) { f.focus(); if (f.checked) f.classList.add('tick'); } keepFocus = null; }
   }
 
   // ---------- changing things ----------
