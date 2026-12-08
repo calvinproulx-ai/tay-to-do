@@ -238,7 +238,7 @@ textarea{width:100%;min-height:96px;margin-top:10px;padding:10px 12px;border:2px
 
   <details class="card" id="tools">
     <summary>Backup and import</summary>
-    <p class="note" id="where">Use the private access key to load and save Google Sheets data. Changes remain local until you press Save changes to Google Sheets.</p>
+    <p class="note" id="where">Enter your private access key to enable automatic sync while this page is open. Local changes are saved first; conflicting edits pause synchronization.</p>
     <p class="note" id="last-backup"></p>
     <div class="acts">
       <button type="button" class="btn" id="export">Save a backup</button>
@@ -299,7 +299,7 @@ textarea{width:100%;min-height:96px;margin-top:10px;padding:10px 12px;border:2px
 (function () {
   'use strict';
   // Raise this on every publish (the date, then a counter). It shows at the foot of the page.
-  var VERSION = '2026.12.08.1';
+  var VERSION = '2026.12.08.2';
   var APP = 'tay-to-do';
   var KEY = 'tay:data';               // where the list is kept in this browser
   var ZONE = 'America/New_York';      // the calendar the planner lives by, wherever the phone is
@@ -733,7 +733,7 @@ textarea{width:100%;min-height:96px;margin-top:10px;padding:10px 12px;border:2px
   // Private Sheets connection. Explicit pull and push avoid silently replacing unsynced changes.
   var endpoint = 'https://script.google.com/macros/s/AKfycbzVSQJsXI3HeX-kNlfpdamVC22hDHVUwSna9djQjGdBas_rOWkjIaOdDO75u5qxLuRI/exec';
   var panel = document.createElement('div');
-  panel.innerHTML = '<p><strong>Google Sheets sync</strong></p><input id="sync-key" type="password" autocomplete="off" placeholder="Private access key"><p><button type="button" id="sync-pull" class="btn plain">Load from Google Sheets</button> <button type="button" id="sync-push" class="btn plain">Save changes to Google Sheets</button></p><p id="sync-status" role="status"></p>';
+  panel.innerHTML = '<p><strong>Google Sheets sync</strong></p><input id="sync-key" type="password" autocomplete="off" placeholder="Private access key"><p><button type="button" id="sync-pull" class="btn plain">Load from Google Sheets</button> <button type="button" id="sync-push" class="btn plain">Sync now</button></p><p id="sync-status" role="status"></p>';
   $('#where').after(panel);
   var baseline = null, busy = false;
   function status(s) { $('#sync-status').textContent = s; }
@@ -760,22 +760,41 @@ textarea{width:100%;min-height:96px;margin-top:10px;padding:10px 12px;border:2px
     });return out;
   }
   async function runSync(fn){if(busy)return;busy=true;$('#sync-pull').disabled=$('#sync-push').disabled=true;try{await fn();}catch(e){status('Sync not completed: '+e.message);}finally{busy=false;$('#sync-pull').disabled=$('#sync-push').disabled=false;}}
-  $('#sync-pull').onclick=function(){runSync(async function(){var d=await api({action:'read'});var next=decode(d);if(S.tasks.length&& !confirm('Replace this browser list with Google Sheets? A local recovery copy will be saved.'))return;store.set('tay:before-import',JSON.stringify(S));S=next;save();baseline=encode(S);render();status('Loaded '+S.tasks.length+' records from Google Sheets.');});};
-  $('#sync-push').onclick=function(){runSync(async function(){
-    if(!baseline)throw Error('Load from Google Sheets first to establish a safe baseline. Back up any local changes before loading.');
-    var remote=encode(decode(await api({action:'read'})));
-    function key(table,x){return table==='completions'?x.task_id+'|'+x.due_date:x.id;}
-    function canon(table,rows){return JSON.stringify(rows.slice().sort((a,b)=>key(table,a).localeCompare(key(table,b))));}
-    for(var table of Object.keys(remote))if(canon(table,remote[table])!==canon(table,baseline[table]))throw Error('Google Sheets changed elsewhere. Back up local edits and reload before saving.');
-    var next=encode(S);var count=0;
-    for(var table of Object.keys(next)){
-      var old=new Map(baseline[table].map(x=>[key(table,x),x]));var fresh=new Map(next[table].map(x=>[key(table,x),x]));
-      for(var item of next[table])if(JSON.stringify(old.get(key(table,item)))!==JSON.stringify(item)){await api({action:'save',table:table,item:item});count++;}
-      for(var item of baseline[table])if(!fresh.has(key(table,item))){await api({action:'delete',table:table,id:item.id||item.task_id,due_date:item.due_date});count++;}
-    }
-    baseline=encode(decode(await api({action:'read'})));status('Saved '+count+' changes to Google Sheets.');
-  });};
 
+  function signature(s){return JSON.stringify(s);}
+  var timer=null, syncedKey='', conflict=false;
+  async function automatic(){
+    if(busy||conflict||!$('#sync-key').value.trim()||cur)return;
+    await runSync(async function(){
+      var key=$('#sync-key').value.trim();
+      if(key!==syncedKey){baseline=null;syncedKey=key;}
+      var remoteState=decode(await api({action:'read'})), remote=encode(remoteState);
+      var local=encode(S);
+      if(!baseline){
+        if(S.tasks.length&&signature(local)!==signature(remote)&&!confirm('Start automatic sync using Google Sheets? Export any unsaved local edits first. A recovery copy will be kept.')){conflict=true;status('Sync paused. Export local changes and use Load to reconnect.');return;}
+        store.set('tay:before-import',JSON.stringify(S));S=remoteState;save();baseline=remote;render();status('Automatic sync connected.');return;
+      }
+      var localChanged=signature(local)!==signature(baseline), remoteChanged=signature(remote)!==signature(baseline);
+      if(!localChanged){if(remoteChanged){S=remoteState;save();baseline=remote;render();}status('Synced '+new Date().toLocaleTimeString());return;}
+      if(remoteChanged){conflict=true;status('Sync paused: changes on both devices. Export local backup before reloading.');return;}
+      var snapshot=local;
+      function keyOf(table,x){return table==='completions'?x.task_id+'|'+x.due_date:x.id;}
+      for(var table of Object.keys(snapshot)){
+        var before=new Map(baseline[table].map(x=>[keyOf(table,x),x])), after=new Map(snapshot[table].map(x=>[keyOf(table,x),x]));
+        for(var item of snapshot[table])if(JSON.stringify(before.get(keyOf(table,item)))!==JSON.stringify(item)){await api({action:'save',table:table,item:item});}
+        for(var item of baseline[table])if(!after.has(keyOf(table,item))){await api({action:'delete',table:table,id:item.id||item.task_id,due_date:item.due_date});}
+      }
+      baseline=snapshot;status('Automatically saved '+new Date().toLocaleTimeString());
+    });
+  }
+  var localSave=save;
+  save=function(){localSave();clearTimeout(timer);timer=setTimeout(automatic,1200);};
+  $('#sync-key').addEventListener('change',function(){conflict=false;baseline=null;automatic();});
+  $('#sync-pull').onclick=function(){conflict=false;baseline=null;automatic();};
+  $('#sync-push').onclick=function(){automatic();};
+  setInterval(automatic,15000);
+  window.addEventListener('focus',automatic);
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')automatic();});
   if (!S.tasks.length) $('#tools').open = true;
   render();
 })();
