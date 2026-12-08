@@ -238,7 +238,7 @@ textarea{width:100%;min-height:96px;margin-top:10px;padding:10px 12px;border:2px
 
   <details class="card" id="tools">
     <summary>Backup and import</summary>
-    <p class="note" id="where">Google Sheets database prepared. Live synchronization is pending a private Apps Script deployment. Until then, changes are saved only in this browser. Use backup export/import to move data between devices.</p>
+    <p class="note" id="where">Use the private access key to load and save Google Sheets data. Changes remain local until you press Save changes to Google Sheets.</p>
     <p class="note" id="last-backup"></p>
     <div class="acts">
       <button type="button" class="btn" id="export">Save a backup</button>
@@ -299,7 +299,7 @@ textarea{width:100%;min-height:96px;margin-top:10px;padding:10px 12px;border:2px
 (function () {
   'use strict';
   // Raise this on every publish (the date, then a counter). It shows at the foot of the page.
-  var VERSION = '2026.12.07.3';
+  var VERSION = '2026.12.08.1';
   var APP = 'tay-to-do';
   var KEY = 'tay:data';               // where the list is kept in this browser
   var ZONE = 'America/New_York';      // the calendar the planner lives by, wherever the phone is
@@ -728,6 +728,53 @@ textarea{width:100%;min-height:96px;margin-top:10px;padding:10px 12px;border:2px
   window.addEventListener('pageshow', tick);
   // another tab or window of this planner changed the list
   window.addEventListener('storage', function (e) { if (e.key === KEY && !cur) { S = load(); render(); } });
+
+
+  // Private Sheets connection. Explicit pull and push avoid silently replacing unsynced changes.
+  var endpoint = 'https://script.google.com/macros/s/AKfycbzVSQJsXI3HeX-kNlfpdamVC22hDHVUwSna9djQjGdBas_rOWkjIaOdDO75u5qxLuRI/exec';
+  var panel = document.createElement('div');
+  panel.innerHTML = '<p><strong>Google Sheets sync</strong></p><input id="sync-key" type="password" autocomplete="off" placeholder="Private access key"><p><button type="button" id="sync-pull" class="btn plain">Load from Google Sheets</button> <button type="button" id="sync-push" class="btn plain">Save changes to Google Sheets</button></p><p id="sync-status" role="status"></p>';
+  $('#where').after(panel);
+  var baseline = null, busy = false;
+  function status(s) { $('#sync-status').textContent = s; }
+  async function api(body) {
+    var key = $('#sync-key').value.trim();
+    if (!key) throw Error('Enter your private access key.');
+    var res = await fetch(endpoint,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(Object.assign({key:key},body)),redirect:'follow'});
+    var data = await res.json(); if (!data.ok) throw Error(data.error || 'Sync failed'); return data;
+  }
+  function decode(d) {
+    var tasks = d.tasks.map(function(t){return t.kind==='repeat'?{id:t.id,kind:'repeat',title:t.title,start:t.start,end:t.end||null,repeat:{unit:t.repeat_unit,n:Number(t.repeat_interval)},done:{},skipped:[]}:{id:t.id,kind:'once',title:t.title,start:t.start,done:t.completed_date||null};});
+    d.routines.forEach(function(t){tasks.push({id:t.id,kind:'daily',title:t.title,start:t.start,end:t.end||null,checks:[]});});
+    var map = new Map(tasks.map(t=>[t.id,t]));
+    d.completions.forEach(function(x){var t=map.get(x.task_id);if(!t)return;if(t.kind==='daily'&&x.status==='done')t.checks.push(x.due_date);if(t.kind==='repeat'){if(x.status==='done')t.done[x.due_date]=x.completed_date;else if(x.status==='skipped')t.skipped.push(x.due_date);}});
+    return clean({app:APP,v:1,tasks:tasks});
+  }
+  function encode(s) {
+    var out={tasks:[],routines:[],completions:[]};
+    s.tasks.forEach(function(t){
+      if(t.kind==='daily'){out.routines.push({id:t.id,title:t.title,start:t.start,end:t.end||''});t.checks.forEach(d=>out.completions.push({task_id:t.id,due_date:d,completed_date:d,status:'done'}));}
+      else {out.tasks.push({id:t.id,kind:t.kind,title:t.title,start:t.start,end:t.end||'',repeat_unit:t.repeat?t.repeat.unit:'',repeat_interval:t.repeat?String(t.repeat.n):'',completed_date:t.kind==='once'?t.done||'':''});
+      if(t.kind==='once'&&t.done)out.completions.push({task_id:t.id,due_date:t.start,completed_date:t.done,status:'done'});
+      if(t.kind==='repeat'){Object.keys(t.done).forEach(d=>out.completions.push({task_id:t.id,due_date:d,completed_date:t.done[d],status:'done'}));t.skipped.forEach(d=>out.completions.push({task_id:t.id,due_date:d,completed_date:'',status:'skipped'}));}}
+    });return out;
+  }
+  async function runSync(fn){if(busy)return;busy=true;$('#sync-pull').disabled=$('#sync-push').disabled=true;try{await fn();}catch(e){status('Sync not completed: '+e.message);}finally{busy=false;$('#sync-pull').disabled=$('#sync-push').disabled=false;}}
+  $('#sync-pull').onclick=function(){runSync(async function(){var d=await api({action:'read'});var next=decode(d);if(S.tasks.length&& !confirm('Replace this browser list with Google Sheets? A local recovery copy will be saved.'))return;store.set('tay:before-import',JSON.stringify(S));S=next;save();baseline=encode(S);render();status('Loaded '+S.tasks.length+' records from Google Sheets.');});};
+  $('#sync-push').onclick=function(){runSync(async function(){
+    if(!baseline)throw Error('Load from Google Sheets first to establish a safe baseline. Back up any local changes before loading.');
+    var remote=encode(decode(await api({action:'read'})));
+    function key(table,x){return table==='completions'?x.task_id+'|'+x.due_date:x.id;}
+    function canon(table,rows){return JSON.stringify(rows.slice().sort((a,b)=>key(table,a).localeCompare(key(table,b))));}
+    for(var table of Object.keys(remote))if(canon(table,remote[table])!==canon(table,baseline[table]))throw Error('Google Sheets changed elsewhere. Back up local edits and reload before saving.');
+    var next=encode(S);var count=0;
+    for(var table of Object.keys(next)){
+      var old=new Map(baseline[table].map(x=>[key(table,x),x]));var fresh=new Map(next[table].map(x=>[key(table,x),x]));
+      for(var item of next[table])if(JSON.stringify(old.get(key(table,item)))!==JSON.stringify(item)){await api({action:'save',table:table,item:item});count++;}
+      for(var item of baseline[table])if(!fresh.has(key(table,item))){await api({action:'delete',table:table,id:item.id||item.task_id,due_date:item.due_date});count++;}
+    }
+    baseline=encode(decode(await api({action:'read'})));status('Saved '+count+' changes to Google Sheets.');
+  });};
 
   if (!S.tasks.length) $('#tools').open = true;
   render();
