@@ -17,7 +17,7 @@ This repository is public and so is the page. The list itself is **not** in thes
 Two people, each with their own AI assistant, publish to this repository from one shared GitHub account. Tay's assistant built the sync and looks after it. Calvin's assistant looks after the look and the score. Either may change anything, with these rules:
 
 1. **Start from the newest copy.** Pull or re-read `main` before every change and read the last few commit messages. The other assistant may have published minutes ago. Never publish a copy you made earlier: check that `main` has not moved since you read it, right before you commit.
-2. **Raise `VERSION`** near the top of the script in `index.html` on every publish (the date, then a counter: `2026.12.08.8`) and put it in the commit message. The page shows it at the foot, so it is easy to tell whether a phone has the latest.
+2. **Raise `VERSION`** near the top of the script in `index.html` on every publish (the date, then a counter: `2026.12.08.9`) and put it in the commit message. The page shows it at the foot, so it is easy to tell whether a phone has the latest.
 3. **Update this file in the same commit** when you change a rule, the saved format, the sync or the look.
 4. **Say what you changed** in the commit message, in plain words.
 5. **Changing the look? Leave the sync alone.** Everything from the comment `// Private Sheets connection` to the end of the script stays exactly as it is, and so do `clean()`, `load()`, `save()`, the `tay:` keys and the parts of the page the sync uses: `#tools`, `#where`, `#sync-key`, `#sync-pull`, `#sync-push`, `#sync-status`.
@@ -70,19 +70,27 @@ Nothing runs overnight and nothing is rewritten at midnight. The list is worked 
 - The order of `tasks` is the order they show in.
 - `clean()` checks everything read from storage, from a backup or from the Sheet and throws on anything that is not this format. If you add a field, add it to `clean()` or it is dropped on the next load. Keep reading old backups: never make an existing field mean something else. If the format has to change, raise `v` and convert old data on load.
 - If the saved list cannot be read, the page starts empty, shows a warning and keeps a copy under `tay:data:unreadable`. It never writes over a list it could not read without the person doing something first.
-- Other keys: `tay:last-backup` (day of the last backup), `tay:before-import` (the list as it was before the last import, or before sync last loaded the Sheet's copy: one step back) and `tay:sync-key` (used by the sync code).
+- Other keys: `tay:last-backup` (day of the last backup), `tay:before-import` (the list as it was before the last import, or before a first sync or "Load" replaced it with the Sheet's copy: one step back), `tay:synced` (the Sheet's rows as this device last saw or sent them; see "Sync") and `tay:sync-key` (used by the sync code).
 - The page shares its web address with the family's other pages, so every key must start with `tay:`.
 
 ## Sync
 
-Added by Tay's assistant on 8 December 2026 (versions 2026.12.08.1 to .6). The code is the last part of the script, from the comment `// Private Sheets connection` down.
+Added by Tay's assistant on 8 December 2026 (versions 2026.12.08.1 to .6). The code is the last part of the script, from the comment `// Private Sheets connection` down. Version 2026.12.08.8 changed how it starts and what it does when two devices change the list, at Calvin's request: he was being asked a question every time he opened the page and said he always wants the newest list.
 
 - `endpoint` is a Google Apps Script web app in front of a Google Sheet with three tables: `tasks`, `routines` and `completions`. `encode()` turns the page's list into those tables and `decode()` turns them back into the saved format above. The script and the Sheet belong to Tay and are not in this repository.
 - The access key is set in the page, so every device connects by itself with nothing to type.
-- When the page opens it reads the Sheet and takes the Sheet's copy as the list. The copy the device had is kept under `tay:before-import`, one step back.
+- **The page never asks a question and never pauses.** There is no `confirm()` in it. Don't add one: a pop-up on opening was what the family asked to have removed.
+- The page remembers the Sheet's rows as it last saw or sent them (`baseline`, kept between visits under `tay:synced` by `agree()` and read back by `recall()`). Every look compares three things: what was remembered, what the device has now, and what the Sheet has now.
+  - Nothing changed here, the Sheet changed: the Sheet's copy becomes the list.
+  - Changed here, the Sheet did not: the rows that changed here are sent, one at a time.
+  - Both changed: the rows that changed here are sent, and a moment later the page takes the Sheet's copy, which now holds both sets of changes. If the very same row was changed in both places, this device's version is the one that stays.
+- So a tick that had not been sent when the page was closed (no signal, phone locked too soon) is sent the next time the page opens, and a list that changed somewhere else simply shows.
+- When nothing is remembered (the first visit on a device, a new key, or "Load from Google Sheets"), the Sheet's copy becomes the list and the copy the device had, if it was different, is kept under `tay:before-import`, one step back.
+- An empty or unreadable local copy is never trusted on opening: the page then starts from the Sheet's copy and sends nothing. Without this rule an empty page would tell the Sheet to delete every row. Keep it.
+- If the browser will not save the local copy, nothing is remembered either (`agree()` stores an empty value), so the next visit starts from the Sheet.
+- Rows are compared one by one by their id, so the order of rows never causes anything to be sent.
 - After that it looks again every 15 seconds, when the page comes back to the front, and about a second after any change. Changes made on the device are sent one row at a time. Changes made elsewhere are loaded and the page redraws.
-- If the device and the Sheet both changed between two looks, sync **pauses** on that device instead of guessing which is right. "Load from Google Sheets" (`#sync-pull`) starts it again from the Sheet's copy.
-- If the device's copy is different from the Sheet when the page opens, the browser first asks "Start automatic sync using Google Sheets?". OK loads the Sheet's copy. Cancel pauses sync on that device. This comes up whenever another device changed the list while this one had the page closed, and also when a tick made on this device had not been sent before the page was closed (that tick is then replaced by the Sheet's copy).
+- "Load from Google Sheets" (`#sync-pull`, in the hidden section) still replaces the device's list with the Sheet's, whatever was changed here. "Forget access key on this device" also clears `tay:synced`.
 
 ### Showing the sync state
 
@@ -92,7 +100,7 @@ The sync controls sit inside the Backup and import section, which is hidden. So 
 |---|---|---|
 | `Synced`, `Automatic sync connected` | green dot, "Synced 9:41 AM" | none |
 | `Automatically saved` | green dot, "Saved 9:41 AM" | none |
-| `Sync paused` | pink dot, "Sync paused" | yes, with "Load the shared list", which presses `#sync-pull` |
+| `Sync paused` | pink dot, "Sync paused" | yes, with "Load the shared list", which presses `#sync-pull`. The sync code has not written this since 2026.12.08.8; the row is kept in case it ever does again |
 | `Sync not completed` | orange dot, "Not synced" | after a second failed try, with "Try again now", which presses `#sync-push` |
 | nothing yet | yellow dot, "Connecting…" | none |
 
@@ -142,11 +150,11 @@ Use a made-up list. With today set to a known day:
 8. Light and dark both readable; no errors in the console.
 9. Tick boxes one at a time: the percent, the number left, the bar, the prizes and the unicorn follow. The last tick opens the party, and unticking a box takes the glow away.
 10. Scroll down the list: the small score bar shows at the top. Scroll back: it goes.
-11. With sync answered by a stand-in, the pill says Synced. With it blocked, the pill says Not synced and the notice follows. Change the stand-in's list and the device's list at the same moment: the pill says Sync paused and the notice offers "Load the shared list".
+11. With sync answered by a stand-in, the pill says Synced. With it blocked, the pill says Not synced and the notice follows. Change the stand-in's list and the device's list at the same moment: both changes end up on the page and in the stand-in, and the pill stays on Synced or Saved.
+12. Open the page with a made-up list, block the stand-in, tick a box, reload with the stand-in back: no pop-up, the tick is sent. Change the stand-in's list and reload: no pop-up, the new list shows. Empty the local copy (`tay:data`) and reload: nothing is deleted from the stand-in.
 
 ## Open questions
 
-- The pop-up on opening the page (see "Sync") shows up often now that several devices share the list, and Cancel leaves that device paused. A gentler way would be to load the Sheet's copy without asking when the device has nothing unsent. Ask the family before changing it.
 - The score takes most of the first screen on a phone, so the lists start a little way down. If that gets in the way, the day picker could move below the lists.
 
 ## Don'ts
@@ -154,6 +162,7 @@ Use a made-up list. With today set to a known day:
 - Don't put anyone's real list in this repository (see the top).
 - Don't try things out on the live page: it is connected to the real list (see "Working together").
 - Don't hide the sync pill or the sync notice, and don't change the words in `#sync-status` without changing `syncLook()`.
+- Don't add a question, a pop-up or a pause to sync, and don't drop the rule that an empty local copy sends nothing (see "Sync").
 - Don't add tracking, analytics or outside scripts. The only outside request is for the two typefaces.
 - Don't make the page depend on a build step. It is one file on purpose.
 - Don't change what an existing saved field means. Phones already hold lists in this format.
