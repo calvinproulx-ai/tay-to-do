@@ -36,9 +36,8 @@ The pill at the top right says how that is going:
 
 - **Synced** or **Saved**, with a time: everything is shared.
 - **Not synced**: the device cannot reach the shared list just now. It keeps trying. Leave the page open until it says Synced or Saved.
-- **Sync paused**: the list was changed in two places at once, so this device stopped sharing. A yellow notice appears with a button, "Load the shared list", that puts it back in step.
 
-If a pop-up asks "Start automatic sync using Google Sheets?" when the page opens, the shared list changed while this device was away. Tap OK to load it.
+The page never asks anything when it opens. If the list changed on another device, the new list simply shows. If something was ticked here and had not been sent yet, it is sent. If both happened, both are kept.
 
 Anyone who has the link to the page can see and change the list. The family chose that so it is easy to use on every device. Keep anything that must stay private off it.
 
