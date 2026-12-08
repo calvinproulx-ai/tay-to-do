@@ -17,7 +17,7 @@ This repository is public and so is the page. The list itself is **not** here. I
 Two people, each with their own AI assistant, publish to this repository from one shared GitHub account.
 
 1. **Start from the newest copy.** Pull or re-read `main` before every change and read the last few commit messages.
-2. **Raise `VERSION`** near the top of the script in `index.html` on every publish (the date, then a counter: `2026.12.07.2`) and put it in the commit message. The page shows it at the foot, so it is easy to tell whether a phone has the latest.
+2. **Raise `VERSION`** near the top of the script in `index.html` on every publish (the date, then a counter: `2026.12.07.3`) and put it in the commit message. The page shows it at the foot, so it is easy to tell whether a phone has the latest.
 3. **Update this file in the same commit** when you change a rule, the saved format or the look.
 4. **Say what you changed** in the commit message, in plain words.
 
@@ -82,6 +82,7 @@ Bright and playful, chosen by Tay: a rainbow of hot pink, purple, turquoise, yel
 - Type: Baloo 2 for the title and headings, Nunito for everything else.
 - Checkboxes are 34px boxes inside a 52px tap area. Keep every tap target at least 44px tall.
 - The unicorn and stars are original drawings in the page. Do not copy characters, patterns or artwork from any brand; draw new ones.
+- The unicorn is big, centered above the title, and shows how the day is going. The script makes a blank copy of the drawing and lays the colored one over it; `colorIn()` uncovers the colored one from the bottom up by the share of boxes ticked on the day being looked at (priorities and routines together), and makes it a little brighter as it fills. When every box is ticked it glows, three stars twinkle and it hops once. A day with nothing on it shows the unicorn fully colored, without the glow. If the drawing changes, keep it one `<svg id="uni">` so the copy still works, give any small filled detail that has no outline the class `dot`, and correct the two numbers in `colorIn()` that say where the drawing starts and ends in its box.
 - The "Family HQ" button (`a.home`) stays at the top.
 - Phone first: check at 320px wide and up. Nothing should scroll sideways.
 
