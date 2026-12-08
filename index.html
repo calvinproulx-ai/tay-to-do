@@ -409,7 +409,7 @@ textarea{width:100%;min-height:96px;margin-top:10px;padding:10px 12px;border:2px
 (function () {
   'use strict';
   // Raise this on every publish (the date, then a counter). It shows at the foot of the page.
-  var VERSION = '2026.12.08.7';
+  var VERSION = '2026.12.08.8';
   var APP = 'tay-to-do';
   var KEY = 'tay:data';               // where the list is kept in this browser
   var ZONE = 'America/New_York';      // the calendar the planner lives by, wherever the phone is
@@ -942,7 +942,8 @@ textarea{width:100%;min-height:96px;margin-top:10px;padding:10px 12px;border:2px
   window.addEventListener('storage', function (e) { if (e.key === KEY && !cur) { S = load(); render(); } });
 
 
-  // Private Sheets connection. Explicit pull and push avoid silently replacing unsynced changes.
+  // Private Sheets connection. Opening the page never asks a question: what this device and the Sheet last agreed on is remembered (tay:synced),
+  // so the page can tell "the list changed somewhere else" (take the Sheet's) from "something ticked here was not sent yet" (send it).
   var endpoint = 'https://script.google.com/macros/s/AKfycbzVSQJsXI3HeX-kNlfpdamVC22hDHVUwSna9djQjGdBas_rOWkjIaOdDO75u5qxLuRI/exec';
   var panel = document.createElement('div');
   panel.innerHTML = '<p><strong>Google Sheets sync</strong></p><input id="sync-key" type="password" autocomplete="off" placeholder="Private access key"><p><button type="button" id="sync-pull" class="btn plain">Load from Google Sheets</button> <button type="button" id="sync-push" class="btn plain">Sync now</button></p><p id="sync-status" role="status"></p>';
@@ -974,21 +975,27 @@ textarea{width:100%;min-height:96px;margin-top:10px;padding:10px 12px;border:2px
   async function runSync(fn){if(busy)return;busy=true;$('#sync-pull').disabled=$('#sync-push').disabled=true;try{await fn();}catch(e){status('Sync not completed: '+e.message);}finally{busy=false;$('#sync-pull').disabled=$('#sync-push').disabled=false;}}
 
   function signature(s){return JSON.stringify(s);}
-  var timer=null, syncedKey='', conflict=false;
+  var timer=null, syncedKey='', conflict=false, fresh=true;
+  // the Sheet's rows as this device last saw them or sent them; kept between visits, and not kept when the local copy could not be saved
+  function recall(){try{var b=JSON.parse(store.get('tay:synced')||'null');return b&&Array.isArray(b.tasks)&&Array.isArray(b.routines)&&Array.isArray(b.completions)?b:null;}catch(e){return null;}}
+  function agree(b){baseline=b;store.set('tay:synced',saveFailed?'':JSON.stringify(b));}
   async function automatic(){
     if(busy||conflict||!$('#sync-key').value.trim()||cur)return;
     await runSync(async function(){
       var key=$('#sync-key').value.trim();
-      if(key!==syncedKey){baseline=null;syncedKey=key;}
+      // on opening, pick up where this device left off; an empty or unreadable local copy is never trusted, the Sheet's list is taken instead
+      if(key!==syncedKey){baseline=fresh&&S.tasks.length&&!unreadable?recall():null;syncedKey=key;}
+      fresh=false;
       var remoteState=decode(await api({action:'read'})), remote=encode(remoteState);
       var local=encode(S);
       if(!baseline){
-        if(S.tasks.length&&signature(local)!==signature(remote)&&store.get('tay:sync-key')!==$('#sync-key').value&&!confirm('Start automatic sync using Google Sheets? Export any unsaved local edits first. A recovery copy will be kept.')){conflict=true;status('Sync paused. Export local changes and use Load to reconnect.');return;}
-        store.set('tay:before-import',JSON.stringify(S));S=remoteState;save();baseline=remote;render();status('Automatic sync connected.');return;
+        // nothing remembered (first visit on this device, a new key, or "Load"): the shared list wins, and what was here is kept as a recovery copy
+        if(S.tasks.length&&signature(local)!==signature(remote))store.set('tay:before-import',JSON.stringify(S));
+        S=remoteState;save();agree(remote);render();status('Automatic sync connected.');return;
       }
       var localChanged=signature(local)!==signature(baseline), remoteChanged=signature(remote)!==signature(baseline);
-      if(!localChanged){if(remoteChanged){S=remoteState;save();baseline=remote;render();}status('Synced '+new Date().toLocaleTimeString());return;}
-      if(remoteChanged){conflict=true;status('Sync paused: changes on both devices. Export local backup before reloading.');return;}
+      if(!localChanged){if(remoteChanged){S=remoteState;save();agree(remote);render();}status('Synced '+new Date().toLocaleTimeString());return;}
+      // changed here and somewhere else: send what changed here (below), then come straight back to take the rest from the Sheet
       var snapshot=local;
       function keyOf(table,x){return table==='completions'?x.task_id+'|'+x.due_date:x.id;}
       for(var table of Object.keys(snapshot)){
@@ -996,7 +1003,8 @@ textarea{width:100%;min-height:96px;margin-top:10px;padding:10px 12px;border:2px
         for(var item of snapshot[table])if(JSON.stringify(before.get(keyOf(table,item)))!==JSON.stringify(item)){await api({action:'save',table:table,item:item});}
         for(var item of baseline[table])if(!after.has(keyOf(table,item))){await api({action:'delete',table:table,id:item.id||item.task_id,due_date:item.due_date});}
       }
-      baseline=snapshot;status('Automatically saved '+new Date().toLocaleTimeString());
+      agree(snapshot);status('Automatically saved '+new Date().toLocaleTimeString());
+      if(remoteChanged)setTimeout(automatic,400);
     });
   }
   var localSave=save;
@@ -1004,7 +1012,7 @@ textarea{width:100%;min-height:96px;margin-top:10px;padding:10px 12px;border:2px
   $('#sync-key').value = "00b8bede-6af4-4d52-ab31-9a5fd4bd592136580464-3f43-471f-af21-834db9113583";
   $('#sync-key').addEventListener('change',function(){store.set('tay:sync-key',this.value.trim());conflict=false;baseline=null;automatic();});
   var forget=document.createElement('button');forget.type='button';forget.className='btn plain';forget.textContent='Forget access key on this device';panel.appendChild(forget);
-  forget.onclick=function(){store.set('tay:sync-key','');$('#sync-key').value='';baseline=null;syncedKey='';status('Disconnected on this device.');};
+  forget.onclick=function(){store.set('tay:sync-key','');store.set('tay:synced','');$('#sync-key').value='';baseline=null;syncedKey='';status('Disconnected on this device.');};
   setTimeout(automatic,0);
   $('#sync-pull').onclick=function(){conflict=false;baseline=null;automatic();};
   $('#sync-push').onclick=function(){automatic();};
