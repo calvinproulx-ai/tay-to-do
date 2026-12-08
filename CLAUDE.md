@@ -1,25 +1,28 @@
 # Tay To Do — notes for any AI or person working on it
 
-Tay To Do is a personal daily planner: top priorities, daily routines, a date bar with a week strip, and a progress bar. It is one page, published with GitHub Pages at `https://calvinproulx-ai.github.io/tay-to-do/`. The Family HQ home page (`https://calvinproulx-ai.github.io/family-hq/`) has a card that opens it, and the "Family HQ" button at the top of this page goes back.
+Tay To Do is the family's daily planner and score board: top priorities, daily routines, a date bar with a week strip, and a unicorn that colors in as boxes get ticked. The family uses it together: the kids help Mom and Dad tick things off to get the day to 100%. It is one page, published with GitHub Pages at `https://calvinproulx-ai.github.io/tay-to-do/`. The Family HQ home page (`https://calvinproulx-ai.github.io/family-hq/`) has a card that opens it, and the "Family HQ" button at the top of this page goes back.
 
 The file is named `CLAUDE.md` so it matches the family's other repositories. It is the guide for every assistant, whichever one you are, and `AGENTS.md` points here. Read all of it before changing anything.
 
-## The rule that matters most: no personal tasks in this repository
+## The rule that matters most: no task records in this repository
 
-This repository is public and so is the page. The list itself is **not** here. It lives only in the browser of the phone that uses the page (`localStorage`, key `tay:data`).
+This repository is public and so is the page. The list itself is **not** in these files. It lives in a Google Sheet that every device shares (see "Sync"), and each browser that opens the page keeps a working copy (`localStorage`, key `tay:data`).
 
-- Never put real tasks, routines, names or dates from anyone's list into `index.html`, this file, the README, a commit message, a test file or an issue. Use made-up examples such as "Water the plants".
-- That is why the page starts empty, why there is no list of starting tasks in the HTML, and why a first-time visitor imports a backup instead.
-- Do not add a shared or online copy of the list without asking the family first. The family's Google Sheet behind the HQ has no password, so it is the wrong place for a personal list. Sharing between devices needs a sign-in, which this page does not have.
+- Never put real tasks, routines, names or dates from the list into `index.html`, this file, the README, a commit message, a test file or an issue. Use made-up examples such as "Water the plants".
+- The page holds the address of the sync script and its access key, so **anyone who has the link to the page can see and change the list**. The family decided on 8 December 2026 that this is fine for this list: easy use on every device matters more here. Do not add a password or take the key out without asking them, and do not treat the list as a place for anything that must stay private.
+- Do not copy the access key into notes, commit messages, issues or chats. It stays in the one place in `index.html` where the sync code sets it.
 
 ## Working together
 
-Two people, each with their own AI assistant, publish to this repository from one shared GitHub account.
+Two people, each with their own AI assistant, publish to this repository from one shared GitHub account. Tay's assistant built the sync and looks after it. Calvin's assistant looks after the look and the score. Either may change anything, with these rules:
 
-1. **Start from the newest copy.** Pull or re-read `main` before every change and read the last few commit messages.
-2. **Raise `VERSION`** near the top of the script in `index.html` on every publish (the date, then a counter: `2026.12.07.3`) and put it in the commit message. The page shows it at the foot, so it is easy to tell whether a phone has the latest.
-3. **Update this file in the same commit** when you change a rule, the saved format or the look.
+1. **Start from the newest copy.** Pull or re-read `main` before every change and read the last few commit messages. The other assistant may have published minutes ago. Never publish a copy you made earlier: check that `main` has not moved since you read it, right before you commit.
+2. **Raise `VERSION`** near the top of the script in `index.html` on every publish (the date, then a counter: `2026.12.08.8`) and put it in the commit message. The page shows it at the foot, so it is easy to tell whether a phone has the latest.
+3. **Update this file in the same commit** when you change a rule, the saved format, the sync or the look.
 4. **Say what you changed** in the commit message, in plain words.
+5. **Changing the look? Leave the sync alone.** Everything from the comment `// Private Sheets connection` to the end of the script stays exactly as it is, and so do `clean()`, `load()`, `save()`, the `tay:` keys and the parts of the page the sync uses: `#tools`, `#where`, `#sync-key`, `#sync-pull`, `#sync-push`, `#sync-status`.
+6. **Changing the sync? Keep its one-line status.** The page shows people what sync is doing by reading the words in `#sync-status` (see "Showing the sync state"). If you change those words, change `syncLook()` to match, in the same commit.
+7. **Never try things out on the live page.** It is connected to the real list: a tick there is a real tick on every device. Test a copy in which requests to `script.google.com` are blocked or answered by a stand-in.
 
 ## Files
 
@@ -65,26 +68,65 @@ Nothing runs overnight and nothing is rewritten at midnight. The list is worked 
 ```
 
 - The order of `tasks` is the order they show in.
-- `clean()` checks everything read from storage or from a backup and throws on anything that is not this format. If you add a field, add it to `clean()` or it is dropped on the next load. Keep reading old backups: never make an existing field mean something else. If the format has to change, raise `v` and convert old data on load.
+- `clean()` checks everything read from storage, from a backup or from the Sheet and throws on anything that is not this format. If you add a field, add it to `clean()` or it is dropped on the next load. Keep reading old backups: never make an existing field mean something else. If the format has to change, raise `v` and convert old data on load.
 - If the saved list cannot be read, the page starts empty, shows a warning and keeps a copy under `tay:data:unreadable`. It never writes over a list it could not read without the person doing something first.
-- Other keys: `tay:last-backup` (day of the last backup) and `tay:before-import` (the list as it was before the last import, one step back).
+- Other keys: `tay:last-backup` (day of the last backup), `tay:before-import` (the list as it was before the last import, or before sync last loaded the Sheet's copy: one step back) and `tay:sync-key` (used by the sync code).
 - The page shares its web address with the family's other pages, so every key must start with `tay:`.
+
+## Sync
+
+Added by Tay's assistant on 8 December 2026 (versions 2026.12.08.1 to .6). The code is the last part of the script, from the comment `// Private Sheets connection` down.
+
+- `endpoint` is a Google Apps Script web app in front of a Google Sheet with three tables: `tasks`, `routines` and `completions`. `encode()` turns the page's list into those tables and `decode()` turns them back into the saved format above. The script and the Sheet belong to Tay and are not in this repository.
+- The access key is set in the page, so every device connects by itself with nothing to type.
+- When the page opens it reads the Sheet and takes the Sheet's copy as the list. The copy the device had is kept under `tay:before-import`, one step back.
+- After that it looks again every 15 seconds, when the page comes back to the front, and about a second after any change. Changes made on the device are sent one row at a time. Changes made elsewhere are loaded and the page redraws.
+- If the device and the Sheet both changed between two looks, sync **pauses** on that device instead of guessing which is right. "Load from Google Sheets" (`#sync-pull`) starts it again from the Sheet's copy.
+- If the device's copy is different from the Sheet when the page opens, the browser first asks "Start automatic sync using Google Sheets?". OK loads the Sheet's copy. Cancel pauses sync on that device. This comes up whenever another device changed the list while this one had the page closed, and also when a tick made on this device had not been sent before the page was closed (that tick is then replaced by the Sheet's copy).
+
+### Showing the sync state
+
+The sync controls sit inside the Backup and import section, which is hidden. So `syncLook()` reads the one line the sync code writes into `#sync-status` and shows it where people can see it: a pill at the top right (`#sync-chip`) and, when something needs doing, a yellow notice under the score (`#sync-warn`). It only reads. It never changes what sync does.
+
+| `#sync-status` begins with | Pill | Notice |
+|---|---|---|
+| `Synced`, `Automatic sync connected` | green dot, "Synced 9:41 AM" | none |
+| `Automatically saved` | green dot, "Saved 9:41 AM" | none |
+| `Sync paused` | pink dot, "Sync paused" | yes, with "Load the shared list", which presses `#sync-pull` |
+| `Sync not completed` | orange dot, "Not synced" | after a second failed try, with "Try again now", which presses `#sync-push` |
+| nothing yet | yellow dot, "Connecting…" | none |
 
 ## Backup and import
 
-"Save a backup" downloads the list as a `.json` file and "Copy backup" puts the same text on the clipboard. "Import from a file" and the paste box read one back. Importing over a list that is not empty asks first. Titles are always shown as plain text, never as HTML.
+This section (`#tools`) has been hidden since version 2026.12.08.6, now that the Sheet is the shared copy. Its code is still in the page: "Save a backup" downloads the list as a `.json` file, "Copy backup" puts the same text on the clipboard, and "Import from a file" and the paste box read one back. Titles are always shown as plain text, never as HTML.
 
 ## Look and feel
 
-Bright and playful, chosen by Tay: a rainbow of hot pink, purple, turquoise, yellow and orange, stars in the sky, and a unicorn.
+Loud, bright and playful on purpose, chosen by the family on 8 December 2026: a sky that runs from deep purple through hot pink to orange, twinkling stars, thick dark outlines like stickers, rainbow borders and bright bands on the cards.
 
-- Colors are CSS variables at the top of the style block, with a dark set under `prefers-color-scheme: dark`. Change colors there, not on single rules. Keep text contrast at 4.5:1 or better in both sets: body text uses `--ink` and `--muted`, colored text uses the `-text` variables, and the bright `--pink`, `--purple`, `--teal` are for fills and borders.
+The family's inspiration was rainbow sticker art from the 1990s. Take the colors and the energy from that, never the pictures. Every drawing in the page is original. Do not copy or trace characters, animals, lettering, logos or artwork from any brand, book, sticker or show, and do not add such images to this repository.
+
+- Colors are CSS variables at the top of the style block, with a dark set under `prefers-color-scheme: dark`. Change colors there, not on single rules. `--out` is the dark outline and stays dark in both sets. `--ink` and `--muted` are for words on cards and switch with the set.
+- Words never sit straight on the sky, because the sky changes color down the page. They go on a card, on a white or yellow sticker with dark words, or on a dark see-through pill (`--glass`) with white words. Keep text contrast at 4.5:1 or better.
+- Bright fills (yellow, orange, lime, aqua) take dark words, never white. White words go only on `--go` (the pink-to-purple button color) and on `--glass`.
 - Type: Baloo 2 for the title and headings, Nunito for everything else.
-- Checkboxes are 34px boxes inside a 52px tap area. Keep every tap target at least 44px tall.
-- The unicorn and stars are original drawings in the page. Do not copy characters, patterns or artwork from any brand; draw new ones.
-- The unicorn is big, centered above the title, and shows how the day is going. The script makes a blank copy of the drawing and lays the colored one over it; `colorIn()` uncovers the colored one from the bottom up by the share of boxes ticked on the day being looked at (priorities and routines together), and makes it a little brighter as it fills. When every box is ticked it glows, three stars twinkle and it hops once. A day with nothing on it shows the unicorn fully colored, without the glow. If the drawing changes, keep it one `<svg id="uni">` so the copy still works, give any small filled detail that has no outline the class `dot`, and correct the two numbers in `colorIn()` that say where the drawing starts and ends in its box.
-- The "Family HQ" button (`a.home`) stays at the top.
+- Checkboxes are 38px boxes inside a 54px tap area, and each row takes the next color of the rainbow (`--c`). Keep every tap target at least 44px tall.
+- `prefers-reduced-motion` turns all movement off: no twinkling, no flying stars, no confetti. Keep it that way for anything new that moves.
+- The "Family HQ" button (`a.home`) stays at the top left and the sync pill at the top right.
 - Phone first: check at 320px wide and up. Nothing should scroll sideways.
+
+## The score
+
+This is the game: the family ticks boxes together to get the day to 100%. All of it is set in `colorIn(got, total)`, which `render()` calls with the boxes ticked and the boxes in all on the day being looked at (priorities and routines together).
+
+- **The unicorn** (`<svg id="uni">`). The script makes a blank copy of the drawing and lays the colored one over it, then uncovers the colored one from the bottom up by the share done, a little brighter as it fills. At 100% it glows, bobs, and three stars twinkle. A day with nothing on it shows it fully colored without the glow. If the drawing changes, keep it one `<svg id="uni">` that fills its box from top to bottom, and give any small filled detail that has no outline the class `dot`.
+- **The rainbow** behind it (`.bow`) gets stronger with the share done. The script sets `--p` (0 to 1) on `#wrap`, and the rainbow, the bar and the small bar all read it.
+- **Two stickers** at the feet of the rainbow: how many are left (`#togo`) and the percent (`#pct`). The percent is rounded down, so it says 100% only when every box is ticked.
+- **The rainbow bar** (`#fill`) with **four prizes** (`.mile`: star, heart, gem and crown at 25, 50, 75 and 100) that light up and hop when reached.
+- **Two lines of words**: `#prog-text` ("3 of 12 done") and a cheer from `cheerFor()`.
+- **A small bar** (`#mini`) stays at the top of the screen once the big one has scrolled away, so the score is in sight while ticking far down the list.
+- **Stars fly** out of a box when it is ticked (`burst()`), and a finished row earns a star at its right edge.
+- **The party** (`#party`). When the last box is ticked on this device, the whole screen celebrates with the unicorn, "100%!" and falling stars, until "Hooray!", a tap outside it or Escape. It shows only for a tick made on this device. A page that loads at 100%, or a last tick that arrives from another device, glows without the party.
 
 ## Check before publishing
 
@@ -98,10 +140,20 @@ Use a made-up list. With today set to a known day:
 6. Refresh keeps everything. Save a backup, import it in a private window, and the list is the same.
 7. Set the computer to another time zone: "today" is still New York's date.
 8. Light and dark both readable; no errors in the console.
+9. Tick boxes one at a time: the percent, the number left, the bar, the prizes and the unicorn follow. The last tick opens the party, and unticking a box takes the glow away.
+10. Scroll down the list: the small score bar shows at the top. Scroll back: it goes.
+11. With sync answered by a stand-in, the pill says Synced. With it blocked, the pill says Not synced and the notice follows. Change the stand-in's list and the device's list at the same moment: the pill says Sync paused and the notice offers "Load the shared list".
+
+## Open questions
+
+- The pop-up on opening the page (see "Sync") shows up often now that several devices share the list, and Cancel leaves that device paused. A gentler way would be to load the Sheet's copy without asking when the device has nothing unsent. Ask the family before changing it.
+- The score takes most of the first screen on a phone, so the lists start a little way down. If that gets in the way, the day picker could move below the lists.
 
 ## Don'ts
 
 - Don't put anyone's real list in this repository (see the top).
+- Don't try things out on the live page: it is connected to the real list (see "Working together").
+- Don't hide the sync pill or the sync notice, and don't change the words in `#sync-status` without changing `syncLook()`.
 - Don't add tracking, analytics or outside scripts. The only outside request is for the two typefaces.
 - Don't make the page depend on a build step. It is one file on purpose.
 - Don't change what an existing saved field means. Phones already hold lists in this format.
