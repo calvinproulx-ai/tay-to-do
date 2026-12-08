@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tay To Do</title>
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tay To Do">
+<meta name="theme-color" content="#FFD9F0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1A0833" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%23FF3EA5'/><path d='M32 9l6.6 14.6 15.9 1.7-11.9 10.7 3.4 15.6L32 43.6l-14 8 3.4-15.6L9.5 25.3l15.9-1.7z' fill='%23FFD60A' stroke='%232D0A4E' stroke-width='3' stroke-linejoin='round'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* ---------- colors: change them here, not on single rules. Light set first, dark set below. ---------- */
+:root{
+  --ink:#2D0A4E; --muted:#6A4C8C; --paper:#FFFFFF; --soft:#FFF3FB; --line:#E9CDF6;
+  --bg1:#FFD9F0; --bg2:#E8DBFF; --bg3:#CFF6FA;
+  --pink:#FF3EA5; --pink-text:#C2127A; --purple:#7B2FF7; --purple-text:#6420D6; --teal:#00B8C8; --teal-text:#007C88;
+  --yellow:#FFD60A; --orange:#FF8A00; --lime:#5BD65B; --on:#FFFFFF;
+  --rainbow:linear-gradient(90deg,#FF3EA5,#FF8A00,#FFD60A,#5BD65B,#00B8C8,#7B2FF7);
+  --shadow:0 5px 0 rgba(123,47,247,.2);
+  --display:"Baloo 2","Fredoka","Arial Rounded MT Bold",system-ui,sans-serif;
+  --body:"Nunito",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --stars:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cg fill='%23ffffff' fill-opacity='.75'%3E%3Cpath d='M30 20l3 9 9 3-9 3-3 9-3-9-9-3 9-3z'/%3E%3Cpath d='M170 60l2 6 6 2-6 2-2 6-2-6-6-2 6-2z'/%3E%3Cpath d='M95 150l4 11 11 4-11 4-4 11-4-11-11-4 11-4z'/%3E%3Cpath d='M190 185l2 5 5 2-5 2-2 5-2-5-5-2 5-2z'/%3E%3Ccircle cx='120' cy='40' r='3'/%3E%3Ccircle cx='40' cy='120' r='2.5'/%3E%3Ccircle cx='200' cy='120' r='2'/%3E%3C/g%3E%3C/svg%3E");
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --ink:#FFF4FF; --muted:#D6BDF3; --paper:#2A1450; --soft:#351A63; --line:#5A3896;
+    --bg1:#1A0833; --bg2:#24104C; --bg3:#0D2B42;
+    --pink:#FF5DB5; --pink-text:#FF8CCB; --purple:#A77BFF; --purple-text:#C7A8FF; --teal:#2FD6E4; --teal-text:#7BE8F2; --on:#1A0833;
+    --shadow:0 5px 0 rgba(0,0,0,.35);
+    --stars:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cg fill='%23FFE86B' fill-opacity='.5'%3E%3Cpath d='M30 20l3 9 9 3-9 3-3 9-3-9-9-3 9-3z'/%3E%3Cpath d='M170 60l2 6 6 2-6 2-2 6-2-6-6-2 6-2z'/%3E%3Cpath d='M95 150l4 11 11 4-11 4-4 11-4-11-11-4 11-4z'/%3E%3Cpath d='M190 185l2 5 5 2-5 2-2 5-2-5-5-2 5-2z'/%3E%3Ccircle cx='120' cy='40' r='3'/%3E%3Ccircle cx='40' cy='120' r='2.5'/%3E%3Ccircle cx='200' cy='120' r='2'/%3E%3C/g%3E%3C/svg%3E");
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;color:var(--ink);font:500 17px/1.4 var(--body);background:var(--bg2)}
+/* the sky is a fixed layer behind the page (a fixed background on body does not hold still on iPhone) */
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--stars),linear-gradient(165deg,var(--bg1),var(--bg2) 48%,var(--bg3))}
+.wrap{max-width:640px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+h1,h2{font-family:var(--display);margin:0;line-height:1.05}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button,label,input,select,summary,a{touch-action:manipulation}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.nojs{margin:16px;padding:16px;border-radius:16px;background:#fff;color:#2D0A4E;border:3px solid #C2127A;font-weight:700}
+
+/* ---------- header ---------- */
+.home{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 15px 0 11px;border:2px solid var(--line);border-radius:999px;background:var(--paper);font-weight:800;font-size:.86rem;color:var(--purple-text);text-decoration:none}
+.home span{font-size:1.35em;line-height:1;margin-top:-2px}
+.head{display:flex;align-items:center;gap:10px;margin:10px 0 2px}
+.head h1{font-weight:800;font-size:2.7rem;color:var(--pink-text);text-shadow:2px 2px 0 var(--yellow),4px 4px 0 var(--purple);letter-spacing:.01em}
+.uni{width:74px;height:74px;flex:none;margin-left:auto}
+.whenbar{display:flex;align-items:center;gap:10px;min-height:42px;margin:0 0 10px}
+.when{flex:1;min-width:0;margin:0;font-weight:700;color:var(--muted)}
+.back{flex:none;min-height:42px;padding:0 15px;border:0;border-radius:999px;background:var(--pink-text);color:var(--on);font-weight:800;font-size:.9rem}
+.when b{display:inline-block;margin-right:6px;padding:1px 10px;border-radius:999px;background:var(--purple);color:var(--on);font-weight:800;font-size:.82rem;vertical-align:1px}
+
+/* ---------- cards ---------- */
+.card{margin:0 0 16px;padding:14px;border:3px solid transparent;border-radius:22px;background:linear-gradient(var(--paper),var(--paper)) padding-box,var(--rainbow) border-box;box-shadow:var(--shadow)}
+.card h2{display:flex;align-items:center;gap:8px;font-weight:800;font-size:1.45rem;color:var(--purple-text)}
+.card h2 svg{width:26px;height:26px;flex:none}
+.card h2 .count{margin-left:auto;font:800 .9rem/1 var(--body);color:var(--muted);white-space:nowrap}
+.note{margin:8px 0 0;font-size:.92rem;color:var(--muted)}
+.warn{margin:0 0 16px;padding:12px 14px;border-radius:16px;background:var(--paper);border:3px solid var(--pink-text);font-weight:700}
+
+/* ---------- date bar and week strip ---------- */
+.datebar{display:grid;grid-template-columns:48px 1fr 48px;gap:8px;align-items:center}
+.datebar button,.datebar input{min-height:46px;border:2px solid var(--line);border-radius:14px;background:var(--soft)}
+.datebar .nav{font-size:1.5rem;font-weight:800;line-height:1;color:var(--purple-text);padding:0 0 3px}
+.datebar input{width:100%;min-width:0;padding:0 10px;font-weight:700;text-align:center}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:10px}
+.week button{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;min-height:58px;padding:7px 0 9px;border:2px solid var(--line);border-radius:14px;background:var(--paper)}
+.week .dow{font-size:.72rem;font-weight:800;letter-spacing:.04em;color:var(--muted)}
+.week .num{font:800 1.2rem/1.1 var(--display)}
+.week .now{border-color:var(--pink-text);border-width:3px}
+.week .sel{background:var(--purple);border-color:var(--purple)}
+.week .sel .dow,.week .sel .num{color:var(--on)}
+.week .dot{position:absolute;bottom:4px;width:6px;height:6px;border-radius:50%;background:var(--pink)}
+.week .sel .dot{background:var(--yellow)}
+
+/* ---------- progress ---------- */
+.prog{display:flex;align-items:center;gap:12px;margin-top:12px}
+.bar{position:relative;flex:1;height:18px;border-radius:999px;background:var(--soft);border:2px solid var(--line);overflow:hidden}
+.fill{height:100%;width:0;border-radius:999px;background:var(--rainbow);transition:width .35s ease}
+.prog p{margin:0;font-weight:800;white-space:nowrap}
+
+/* ---------- task rows ---------- */
+ul.list{list-style:none;margin:10px 0 0;padding:0}
+.row{display:flex;align-items:flex-start;gap:4px;border-top:2px dashed var(--line)}
+.row:first-child{border-top:0}
+.chk{flex:none;display:flex;align-items:center;justify-content:center;width:52px;min-height:54px;margin-left:-8px;cursor:pointer}
+.chk input{appearance:none;-webkit-appearance:none;width:34px;height:34px;margin:0;border:3px solid var(--purple);border-radius:11px;background:var(--paper);cursor:pointer;transition:transform .12s}
+.chk input:checked{border-color:var(--pink);background:var(--pink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%23fff' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/26px no-repeat}
+.chk input:active{transform:scale(.9)}
+.ttl{flex:1;min-width:0;min-height:54px;padding:9px 0;border:0;background:none;text-align:left;font-weight:700;font-size:1.06rem;line-height:1.3;overflow-wrap:anywhere}
+.row.done .ttl .name{text-decoration:line-through;text-decoration-thickness:2px;color:var(--muted)}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.tag{display:inline-block;padding:1px 9px;border-radius:999px;font-size:.76rem;font-weight:800;background:var(--soft);border:2px solid var(--line);color:var(--muted)}
+.tag.late{color:var(--pink-text);border-color:var(--pink-text)}
+.tag.rep{color:var(--teal-text);border-color:var(--teal-text)}
+.empty{margin:12px 0 2px;color:var(--muted);font-weight:700}
+
+/* ---------- adding ---------- */
+form.add{display:flex;gap:8px;margin-top:12px}
+form.add input{flex:1;min-width:0;min-height:48px;padding:0 14px;border:2px solid var(--line);border-radius:14px;background:var(--soft)}
+.btn{min-height:48px;padding:0 18px;border:0;border-radius:14px;background:var(--purple);color:var(--on);font-weight:800}
+.btn.pink{background:var(--pink-text)}
+.btn.plain{background:var(--soft);color:var(--purple-text);border:2px solid var(--line)}
+.btn.danger{background:var(--paper);color:var(--pink-text);border:2px solid var(--pink-text)}
+.more{min-height:44px;margin-top:4px;padding:8px 2px;border:0;background:none;font-weight:800;font-size:.9rem;color:var(--purple-text);text-decoration:underline}
+
+/* ---------- backup and import ---------- */
+details.card>summary{font:800 1.2rem/1.2 var(--display);color:var(--purple-text);cursor:pointer;padding:10px 0}
+details.card{padding-top:4px;padding-bottom:4px}
+details.card[open]{padding-bottom:14px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.acts .btn{flex:1 1 140px}
+textarea{width:100%;min-height:96px;margin-top:10px;padding:10px 12px;border:2px solid var(--line);border-radius:14px;background:var(--soft);font-size:16px}
+.msg{margin:10px 0 0;font-weight:800;color:var(--teal-text)}
+.msg.bad{color:var(--pink-text)}
+.foot{margin:6px 4px 0;font-size:.85rem;color:var(--muted);text-align:center}
+
+/* ---------- the edit sheet ---------- */
+.veil{position:fixed;inset:0;z-index:10;display:flex;align-items:flex-end;justify-content:center;background:rgba(45,10,78,.55)}
+.sheet{width:100%;max-width:640px;max-height:92vh;overflow:auto;margin:0;padding:18px max(18px,env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));border-radius:24px 24px 0 0;background:var(--paper);border-top:5px solid var(--pink)}
+.sheet h2{font-size:1.5rem;color:var(--purple-text);margin-bottom:6px}
+.sheet label{display:block;margin-top:12px;font-weight:800;font-size:.9rem;color:var(--muted)}
+.sheet input[type=text],.sheet input[type=date],.sheet input[type=number],.sheet select{display:block;width:100%;min-height:48px;margin-top:4px;padding:0 12px;border:2px solid var(--line);border-radius:14px;background:var(--soft);font-weight:700;color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 110px;gap:10px;align-items:end}
+.sheet .acts{margin-top:18px}
+.zone{margin-top:18px;padding-top:12px;border-top:2px dashed var(--line)}
+.zone .btn{width:100%;margin-top:8px}
+
+@media (max-width:350px){ .head h1{font-size:2.2rem} .uni{width:60px;height:60px} .two{grid-template-columns:1fr 90px} }
+@media (prefers-reduced-motion:reduce){ *{transition:none!important} }
+@media print{ body{background:#fff} body::before,.home,.back,.datebar,.week,form.add,.more,details.card,.veil{display:none!important} .card{box-shadow:none} }
+</style>
+</head>
+<body>
+<noscript><p class="nojs">This planner needs JavaScript to show and check off tasks. Open this page in Safari or Chrome, not in a file preview.</p></noscript>
+
+<div class="wrap" id="wrap">
+  <a class="home" href="https://calvinproulx-ai.github.io/family-hq/"><span aria-hidden="true">‹</span>Family HQ</a>
+  <header class="head">
+    <h1>Tay To Do</h1>
+    <!-- an original drawing: keep it original if it is ever redrawn -->
+    <svg class="uni" viewBox="0 0 120 120" aria-hidden="true">
+      <g stroke="#2D0A4E" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+        <circle cx="52" cy="27" r="13" fill="#7B2FF7"/>
+        <circle cx="37" cy="38" r="14" fill="#FF3EA5"/>
+        <circle cx="27" cy="55" r="14" fill="#FF8A00"/>
+        <circle cx="24" cy="74" r="14" fill="#FFD60A"/>
+        <circle cx="30" cy="93" r="13" fill="#2BD9C0"/>
+        <path d="M71 31 L86 3 L89 33 Z" fill="#FFD60A"/>
+        <path d="M76 22l11 2M80 14l7 2" fill="none" stroke-width="2.5"/>
+        <path d="M54 37 L50 14 L69 29 Z" fill="#fff"/>
+        <path d="M41 62 C41 40 58 28 76 29 C92 30 101 44 102 56 C111 62 115 74 111 84 C107 95 95 99 85 95 C78 105 62 108 51 101 C43 95 41 78 41 62 Z" fill="#fff"/>
+        <path d="M68 60 q7 -8 15 0" fill="none"/>
+        <path d="M68 60l-4-3M83 60l4-3" fill="none" stroke-width="2.5"/>
+        <path d="M93 87 q6 4 11 -1" fill="none"/>
+      </g>
+      <circle cx="70" cy="76" r="6.5" fill="#FF9BD2"/>
+      <circle cx="103" cy="77" r="2.2" fill="#2D0A4E"/>
+      <path d="M100 12l2.5 6.5 6.5 2.5-6.5 2.5-2.5 6.5-2.5-6.5-6.5-2.5 6.5-2.5z" fill="#FF3EA5" stroke="#2D0A4E" stroke-width="2" stroke-linejoin="round"/>
+    </svg>
+  </header>
+  <div class="whenbar"><p class="when" id="when"></p><button type="button" class="back" id="today" hidden>Back to today</button></div>
+
+  <div class="warn" id="warn" hidden></div>
+
+  <section class="card" aria-label="Pick a day">
+    <div class="datebar">
+      <button type="button" class="nav" id="prev" aria-label="Previous day">‹</button>
+      <label class="sr" for="date">Day</label>
+      <input type="date" id="date">
+      <button type="button" class="nav" id="next" aria-label="Next day">›</button>
+    </div>
+    <div class="week" id="week"></div>
+    <div class="prog">
+      <div class="bar" aria-hidden="true"><div class="fill" id="fill"></div></div>
+      <p id="prog-text" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section class="card" id="sec-p">
+    <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.7l-6.1 3.4 1.4-6.8-5.1-4.7 6.9-.8z" fill="#FFD60A" stroke="#2D0A4E" stroke-width="1.6" stroke-linejoin="round"/></svg>Top Priorities<span class="count" id="count-p"></span></h2>
+    <ul class="list" id="list-p"></ul>
+    <p class="empty" id="empty-p" hidden></p>
+    <p class="note" id="note-p" hidden></p>
+    <form class="add" id="add-p" autocomplete="off">
+      <label class="sr" for="p-title">New priority</label>
+      <input type="text" id="p-title" maxlength="200" placeholder="Add a priority" enterkeyhint="done">
+      <button class="btn" type="submit">Add</button>
+    </form>
+    <button type="button" class="more" id="more-p">Pick another day or make it repeat</button>
+  </section>
+
+  <section class="card" id="sec-r">
+    <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-8-4.9-8-10.6C4 6.7 6.3 4.5 9 4.5c1.3 0 2.4.6 3 1.5.6-.9 1.7-1.5 3-1.5 2.7 0 5 2.2 5 5.4 0 5.7-8 10.6-8 10.6z" fill="#FF3EA5" stroke="#2D0A4E" stroke-width="1.6" stroke-linejoin="round"/></svg>Daily Routines<span class="count" id="count-r"></span></h2>
+    <ul class="list" id="list-r"></ul>
+    <p class="empty" id="empty-r" hidden></p>
+    <form class="add" id="add-r" autocomplete="off">
+      <label class="sr" for="r-title">New daily routine</label>
+      <input type="text" id="r-title" maxlength="200" placeholder="Add a daily routine" enterkeyhint="done">
+      <button class="btn" type="submit">Add</button>
+    </form>
+    <p class="note">Routines start fresh every morning. A missed one never piles up.</p>
+  </section>
+
+  <details class="card" id="tools">
+    <summary>Backup and import</summary>
+    <p class="note" id="where">Your list is saved only in this browser on this phone. It is not on the website, so nobody else can open it. It also means another phone or computer starts empty until you import a backup there.</p>
+    <p class="note" id="last-backup"></p>
+    <div class="acts">
+      <button type="button" class="btn" id="export">Save a backup</button>
+      <button type="button" class="btn plain" id="copy">Copy backup</button>
+    </div>
+    <div class="acts">
+      <button type="button" class="btn plain" id="pick">Import from a file</button>
+      <input type="file" id="file" accept=".json,application/json,text/plain" hidden>
+    </div>
+    <label class="sr" for="paste">Backup text</label>
+    <textarea id="paste" placeholder="Or paste a backup here" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+    <div class="acts"><button type="button" class="btn plain" id="import-paste">Import what I pasted</button></div>
+    <div id="confirm" hidden>
+      <p class="msg bad" id="confirm-text"></p>
+      <div class="acts"><button type="button" class="btn pink" id="confirm-yes">Replace my list</button><button type="button" class="btn plain" id="confirm-no">Keep my list</button></div>
+    </div>
+    <p class="msg" id="msg" role="status"></p>
+  </details>
+
+  <p class="foot" id="foot"></p>
+</div>
+
+<div class="veil" id="veil" hidden>
+  <form class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-h" autocomplete="off">
+    <h2 id="sh-h"></h2>
+    <p class="note" id="sh-info" hidden></p>
+    <label for="sh-title">What</label>
+    <input type="text" id="sh-title" maxlength="200" required>
+    <label for="sh-date" id="sh-date-l">Day</label>
+    <input type="date" id="sh-date" required>
+    <div id="sh-rep">
+      <div class="two">
+        <div><label for="sh-unit">Repeats</label>
+          <select id="sh-unit">
+            <option value="">Does not repeat</option>
+            <option value="day">Daily</option>
+            <option value="week">Weekly</option>
+            <option value="month">Monthly</option>
+            <option value="year">Yearly</option>
+          </select></div>
+        <div id="sh-n-box"><label for="sh-n" id="sh-n-l">How many</label><input type="number" id="sh-n" min="1" max="3650" step="1" inputmode="numeric" value="1"></div>
+      </div>
+      <p class="note" id="sh-rep-note" hidden></p>
+    </div>
+    <div class="acts">
+      <button class="btn" type="submit">Save</button>
+      <button class="btn plain" type="button" id="sh-cancel">Cancel</button>
+    </div>
+    <div class="zone" id="sh-zone">
+      <button class="btn plain" type="button" id="sh-skip">Skip just this one</button>
+      <button class="btn plain" type="button" id="sh-stop"></button>
+      <button class="btn danger" type="button" id="sh-del">Delete</button>
+    </div>
+  </form>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  // Raise this on every publish (the date, then a counter). It shows at the foot of the page.
+  var VERSION = '2026.12.07.1';
+  var APP = 'tay-to-do';
+  var KEY = 'tay:data';               // where the list is kept in this browser
+  var ZONE = 'America/New_York';      // the calendar the planner lives by, wherever the phone is
+  var UNITS = ['day', 'week', 'month', 'year'];
+  var $ = function (s) { return document.querySelector(s); };
+
+  // ---------- dates: plain YYYY-MM-DD text; arithmetic in UTC so daylight saving never moves a day ----------
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function iso(y, m, d) { return y + '-' + pad(m) + '-' + pad(d); }
+  function parts(s) { return s.split('-').map(Number); }
+  function utc(s) { var p = parts(s); return Date.UTC(p[0], p[1] - 1, p[2]); }
+  function fromUtc(t) { var d = new Date(t); return iso(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate()); }
+  function addDays(s, n) { return fromUtc(utc(s) + n * 86400000); }
+  function isDate(s) { return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && s >= '1900-01-01' && s <= '2999-12-31' && fromUtc(utc(s)) === s; }
+  function lastDay(y, m) { return new Date(Date.UTC(y, m, 0)).getUTCDate(); }
+  // today's date in New York
+  function nyToday() {
+    try {
+      var o = {};
+      new Intl.DateTimeFormat('en-US', {timeZone: ZONE, year: 'numeric', month: '2-digit', day: '2-digit'}).formatToParts(new Date())
+        .forEach(function (p) { o[p.type] = p.value; });
+      var s = o.year + '-' + o.month + '-' + o.day;
+      if (isDate(s)) return s;
+    } catch (e) {}
+    var d = new Date(); return iso(d.getFullYear(), d.getMonth() + 1, d.getDate());   // very old browsers: the phone's own date
+  }
+  function fmt(s, o) { o.timeZone = 'UTC'; return new Date(utc(s)).toLocaleDateString('en-US', o); }
+  function longDate(s) { return fmt(s, {weekday: 'long', month: 'long', day: 'numeric', year: s.slice(0, 4) === today.slice(0, 4) ? undefined : 'numeric'}); }
+  function shortDate(s) { return fmt(s, {weekday: 'short', month: 'short', day: 'numeric', year: s.slice(0, 4) === today.slice(0, 4) ? undefined : 'numeric'}); }
+
+  // ---------- repeating priorities ----------
+  // The k-th time a repeating priority comes up; k = 0 is its start day. Completing one late never moves the others.
+  function occurrence(t, k) {
+    var r = t.repeat, p = parts(t.start), y, m;
+    if (r.unit === 'day') return addDays(t.start, k * r.n);
+    if (r.unit === 'week') return addDays(t.start, 7 * k * r.n);
+    if (r.unit === 'month') { var q = p[1] - 1 + k * r.n; y = p[0] + Math.floor(q / 12); m = q % 12 + 1; return iso(y, m, Math.min(p[2], lastDay(y, m))); }
+    y = p[0] + k * r.n; return iso(y, p[1], Math.min(p[2], lastDay(y, p[1])));
+  }
+  // every time it comes up, from its start day through `until`
+  function occurrencesUntil(t, until) {
+    var out = [], lim = t.end && t.end < until ? t.end : until;
+    for (var k = 0; k < 4000; k++) { var o = occurrence(t, k); if (o > lim) break; out.push(o); }
+    return out;
+  }
+  function repeatText(r) {
+    return r.n === 1 ? 'Every ' + r.unit : 'Every ' + r.n + ' ' + r.unit + 's';
+  }
+
+  // ---------- what shows on a day ----------
+  // A priority due on `due`, finished on `done` (or not), seen on day D when today is T:
+  //   a day still to come shows only what is due that very day;
+  //   today and past days show everything that was still open that day, so unfinished ones carry forward until they are done.
+  // Returns nothing (not shown), 'open', 'done' (finished that day) or 'later' (was open that day, finished after).
+  function priorityOn(due, done, D, T) {
+    if (D > T) return due === D ? (done ? 'done' : 'open') : null;
+    if (due > D) return null;
+    if (!done) return 'open';
+    var shown = done > due ? done : due;            // finished ahead of time counts on its own day
+    return shown === D ? 'done' : shown > D ? 'later' : null;
+  }
+  function itemsFor(D) {
+    var pri = [], rou = [];
+    S.tasks.forEach(function (t, i) {
+      var st;
+      if (t.kind === 'daily') {
+        if (t.start <= D && (!t.end || D <= t.end)) rou.push({task: t, checked: t.checks.indexOf(D) >= 0});
+      } else if (t.kind === 'once') {
+        st = priorityOn(t.start, t.done, D, today);
+        if (st) pri.push({task: t, due: t.start, state: st, done: t.done, i: i});
+      } else {
+        occurrencesUntil(t, D).forEach(function (o) {
+          if (t.skipped.indexOf(o) >= 0) return;
+          st = priorityOn(o, t.done[o] || null, D, today);
+          if (st) pri.push({task: t, due: o, state: st, done: t.done[o] || null, i: i});
+        });
+      }
+    });
+    // still to do first, in the order they were added; finished ones sink to the bottom
+    pri.sort(function (a, b) { var x = a.state === 'done', y = b.state === 'done'; return x !== y ? (x ? 1 : -1) : a.i - b.i || (a.due < b.due ? -1 : 1); });
+    return {pri: pri, rou: rou};
+  }
+
+  // ---------- the list, kept in this browser ----------
+  function newId() { return 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+  function uniq(a) { return a.filter(function (x, i) { return a.indexOf(x) === i; }); }
+  // Checks a list read from storage or from a backup, and returns a tidy copy. Throws if it is not one of ours.
+  function clean(d) {
+    if (!d || typeof d !== 'object' || d.app !== APP || !Array.isArray(d.tasks) || d.tasks.length > 3000) throw new Error('not a backup');
+    var seen = {};
+    return {app: APP, v: 1, tasks: d.tasks.map(function (t) {
+      if (!t || typeof t !== 'object') throw new Error('bad task');
+      var title = typeof t.title === 'string' ? t.title.replace(/[\x00-\x1f\x7f]/g, ' ').trim().slice(0, 200) : '';
+      if (!title || !isDate(t.start)) throw new Error('bad task');
+      var id = typeof t.id === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(t.id) && !seen[t.id] ? t.id : newId();
+      seen[id] = true;
+      if (t.kind === 'once') return {id: id, kind: 'once', title: title, start: t.start, done: isDate(t.done) ? t.done : null};
+      if (t.kind === 'daily') return {id: id, kind: 'daily', title: title, start: t.start, end: isDate(t.end) ? t.end : null,
+        checks: Array.isArray(t.checks) ? uniq(t.checks.filter(isDate)).sort() : []};
+      if (t.kind === 'repeat') {
+        var r = t.repeat;
+        if (!r || UNITS.indexOf(r.unit) < 0 || typeof r.n !== 'number' || r.n < 1 || r.n > 3650 || Math.floor(r.n) !== r.n) throw new Error('bad repeat');
+        var done = {};
+        if (t.done && typeof t.done === 'object') Object.keys(t.done).forEach(function (k) { if (isDate(k) && isDate(t.done[k])) done[k] = t.done[k]; });
+        return {id: id, kind: 'repeat', title: title, start: t.start, repeat: {unit: r.unit, n: r.n}, end: isDate(t.end) ? t.end : null,
+          done: done, skipped: Array.isArray(t.skipped) ? uniq(t.skipped.filter(isDate)).sort() : []};
+      }
+      throw new Error('bad kind');
+    })};
+  }
+  var store = {
+    get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+  };
+  var unreadable = false, saveFailed = false;
+  function load() {
+    var raw = store.get(KEY);
+    if (raw) {
+      try { return clean(JSON.parse(raw)); }
+      catch (e) { unreadable = true; store.set(KEY + ':unreadable', raw); }   // keep what was there; never write over it silently
+    }
+    return {app: APP, v: 1, tasks: []};
+  }
+  function save() { saveFailed = !store.set(KEY, JSON.stringify(S)); unreadable = false; }
+
+  var today = nyToday();
+  var view = today;
+  var S = load();
+
+  // ---------- drawing ----------
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function dayWord(D) {
+    var n = Math.round((utc(D) - utc(today)) / 86400000);
+    return n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : n === -1 ? 'Yesterday' : n > 0 ? 'Coming up' : 'Looking back';
+  }
+  var keepFocus = null;      // which checkbox to put the keyboard back on after a redraw
+  function render() {
+    var it = itemsFor(view), D = view;
+    $('#date').value = D;
+    var w = $('#when'); w.textContent = ''; w.append(el('b', null, dayWord(D)), document.createTextNode(longDate(D)));
+
+    // week strip, Sunday to Saturday
+    var wk = $('#week'); wk.textContent = '';
+    var first = addDays(D, -new Date(utc(D)).getUTCDay());
+    for (var k = 0; k < 7; k++) (function (d) {
+      var b = el('button', (d === D ? 'sel ' : '') + (d === today ? 'now' : ''));
+      b.type = 'button';
+      b.setAttribute('aria-label', longDate(d) + (d === today ? ', today' : ''));
+      b.setAttribute('aria-pressed', d === D ? 'true' : 'false');
+      b.append(el('span', 'dow', fmt(d, {weekday: 'short'})), el('span', 'num', String(parts(d)[2])));
+      if (itemsFor(d).pri.some(function (p) { return p.state !== 'done'; })) b.append(el('span', 'dot'));
+      b.addEventListener('click', function () { go(d); });
+      wk.append(b);
+    })(addDays(first, k));
+
+    // priorities
+    var lp = $('#list-p'); lp.textContent = '';
+    it.pri.forEach(function (p) {
+      var key = p.task.id + '@' + p.due, done = p.state === 'done';
+      var li = el('li', 'row' + (done ? ' done' : ''));
+      var lab = el('label', 'chk'), cb = el('input');
+      cb.type = 'checkbox'; cb.checked = done; cb.dataset.key = key;
+      cb.setAttribute('aria-label', 'Done: ' + p.task.title);
+      cb.addEventListener('change', function () { keepFocus = key; setDone(p, cb.checked); });
+      lab.append(cb);
+      var b = el('button', 'ttl'); b.type = 'button';
+      b.setAttribute('aria-label', 'Change: ' + p.task.title);
+      b.append(el('span', 'name', p.task.title));
+      var tags = el('span', 'tags');
+      if (p.due < D) tags.append(el('span', 'tag late', 'From ' + shortDate(p.due)));
+      if (p.state === 'later') tags.append(el('span', 'tag', 'Finished ' + shortDate(p.done > p.due ? p.done : p.due)));
+      if (done && D > today) tags.append(el('span', 'tag', 'Done early'));
+      if (p.task.kind === 'repeat') tags.append(el('span', 'tag rep', repeatText(p.task.repeat)));
+      if (tags.childNodes.length) b.append(tags);
+      b.addEventListener('click', function () { openSheet({task: p.task, due: p.due}); });
+      li.append(lab, b); lp.append(li);
+    });
+    var pDone = it.pri.filter(function (p) { return p.state === 'done'; }).length;
+    $('#count-p').textContent = it.pri.length ? pDone + ' of ' + it.pri.length : '';
+    var ep = $('#empty-p'); ep.hidden = it.pri.length > 0;
+    ep.textContent = D > today ? 'Nothing is set for this day yet.' : D === today ? 'Nothing on the list. Add your first priority below.' : 'Nothing was on the list this day.';
+    var np = $('#note-p'); np.hidden = D <= today;
+    np.textContent = 'Anything still unfinished from earlier days will join this list when the day comes.';
+    $('#p-title').placeholder = D === today ? 'Add a priority' : 'Add for ' + fmt(D, {weekday: 'short', month: 'short', day: 'numeric'});
+
+    // daily routines
+    var lr = $('#list-r'); lr.textContent = '';
+    it.rou.forEach(function (r) {
+      var key = r.task.id + '@day';
+      var li = el('li', 'row' + (r.checked ? ' done' : ''));
+      var lab = el('label', 'chk'), cb = el('input');
+      cb.type = 'checkbox'; cb.checked = r.checked; cb.dataset.key = key;
+      cb.setAttribute('aria-label', 'Done: ' + r.task.title);
+      cb.addEventListener('change', function () { keepFocus = key; setCheck(r.task, cb.checked); });
+      lab.append(cb);
+      var b = el('button', 'ttl'); b.type = 'button';
+      b.setAttribute('aria-label', 'Change: ' + r.task.title);
+      b.append(el('span', 'name', r.task.title));
+      if (r.task.end) { var tg = el('span', 'tags'); tg.append(el('span', 'tag', 'Stopped after ' + shortDate(r.task.end))); b.append(tg); }
+      b.addEventListener('click', function () { openSheet({task: r.task}); });
+      li.append(lab, b); lr.append(li);
+    });
+    var rDone = it.rou.filter(function (r) { return r.checked; }).length;
+    $('#count-r').textContent = it.rou.length ? rDone + ' of ' + it.rou.length : '';
+    var er = $('#empty-r'); er.hidden = it.rou.length > 0;
+    er.textContent = 'No daily routines on this day.';
+
+    // progress
+    var total = it.pri.length + it.rou.length, got = pDone + rDone;
+    $('#fill').style.width = (total ? Math.round(100 * got / total) : 0) + '%';
+    $('#prog-text').textContent = total ? got + ' of ' + total + ' done' : 'Nothing yet';
+
+    // notices
+    var warn = $('#warn');
+    warn.hidden = !(saveFailed || unreadable);
+    warn.textContent = saveFailed ? 'This browser would not save the last change. Check that private browsing is off, then save a backup.'
+      : unreadable ? 'The list saved in this browser could not be read, so the page started empty. A copy was kept. Import a backup to bring your list back.' : '';
+    var lb = store.get('tay:last-backup');
+    $('#last-backup').textContent = S.tasks.length ? (isDate(lb) ? 'Last backup: ' + longDate(lb) + '.' : 'No backup saved yet. One tap below keeps your list safe.') : 'The list is empty. Add tasks above, or import a backup below.';
+    $('#foot').textContent = 'Version ' + VERSION;
+    $('#today').hidden = view === today;
+
+    if (keepFocus) { var f = document.querySelector('input[data-key="' + keepFocus + '"]'); if (f) f.focus(); keepFocus = null; }
+  }
+
+  // ---------- changing things ----------
+  function go(D) { if (isDate(D)) { view = D; render(); } }
+  function setDone(p, on) {
+    var when = on ? (view > today ? today : view) : null;     // the day it was finished: the day being looked at, never a day still to come
+    if (p.task.kind === 'once') p.task.done = when;
+    else if (when) p.task.done[p.due] = when; else delete p.task.done[p.due];
+    save(); render();
+  }
+  function setCheck(t, on) {
+    var i = t.checks.indexOf(view);
+    if (on && i < 0) { t.checks.push(view); t.checks.sort(); }
+    if (!on && i >= 0) t.checks.splice(i, 1);
+    save(); render();
+  }
+  function tidy(s) { return String(s).replace(/[\x00-\x1f\x7f]/g, ' ').trim().slice(0, 200); }
+  $('#add-p').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var title = tidy($('#p-title').value); if (!title) return;
+    S.tasks.push({id: newId(), kind: 'once', title: title, start: view, done: null});
+    $('#p-title').value = ''; save(); render(); $('#p-title').focus();
+  });
+  $('#add-r').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var title = tidy($('#r-title').value); if (!title) return;
+    S.tasks.push({id: newId(), kind: 'daily', title: title, start: view, end: null, checks: []});
+    $('#r-title').value = ''; save(); render(); $('#r-title').focus();
+  });
+  $('#more-p').addEventListener('click', function () { openSheet({fresh: 'once', title: tidy($('#p-title').value)}); });
+  $('#prev').addEventListener('click', function () { go(addDays(view, -1)); });
+  $('#next').addEventListener('click', function () { go(addDays(view, 1)); });
+  $('#today').addEventListener('click', function () { go(today); });
+  $('#date').addEventListener('change', function () { if (isDate(this.value)) go(this.value); else this.value = view; });
+
+  // ---------- the edit sheet (also used for a new priority with a day or a repeat) ----------
+  var cur = null, lastFocus = null, delArmed = false;
+  function openSheet(c) {
+    cur = c; lastFocus = document.activeElement; delArmed = false;
+    var t = c.task, isNew = !t, kind = t ? t.kind : c.fresh, routine = kind === 'daily';
+    $('#sh-h').textContent = (isNew ? 'New ' : 'Change ') + (routine ? 'routine' : 'priority');
+    $('#sh-title').value = t ? t.title : c.title || '';
+    $('#sh-date').value = t ? t.start : view;
+    $('#sh-date-l').textContent = routine ? 'Starts' : kind === 'repeat' ? 'First day' : 'Day';
+    $('#sh-rep').hidden = routine;
+    $('#sh-unit').value = kind === 'repeat' ? t.repeat.unit : '';
+    $('#sh-n').value = kind === 'repeat' ? t.repeat.n : 1;
+    var info = $('#sh-info'); info.hidden = true;
+    if (kind === 'repeat' && c.due) { info.hidden = false; info.textContent = 'This one was due ' + longDate(c.due) + '. ' + repeatText(t.repeat) + (t.end ? ', stopped after ' + shortDate(t.end) : '') + '.'; }
+    if (routine && t && t.end) { info.hidden = false; info.textContent = 'This routine was stopped after ' + longDate(t.end) + '.'; }
+    $('#sh-zone').hidden = isNew;
+    $('#sh-skip').hidden = !(kind === 'repeat' && c.due);
+    var stop = $('#sh-stop');
+    stop.hidden = kind === 'once' || isNew;
+    if (t) stop.textContent = t.end ? (routine ? 'Bring this routine back' : 'Start repeating again') : (routine ? 'Stop this routine' : 'Stop repeating');
+    $('#sh-del').textContent = routine ? 'Delete it and its history' : 'Delete';
+    syncRepeat();
+    $('#veil').hidden = false; $('#wrap').inert = true; $('#wrap').setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = 'hidden';
+    $('#sh-title').focus();
+  }
+  function closeSheet() {
+    $('#veil').hidden = true; $('#wrap').inert = false; $('#wrap').removeAttribute('aria-hidden');
+    document.body.style.overflow = '';
+    cur = null;
+    if (lastFocus && document.contains(lastFocus)) lastFocus.focus();
+  }
+  function syncRepeat() {
+    var u = $('#sh-unit').value, n = Number($('#sh-n').value) || 1;
+    $('#sh-n-box').hidden = !u;
+    $('#sh-n-l').textContent = u ? 'Every how many ' + u + 's' : 'How many';
+    var note = $('#sh-rep-note'); note.hidden = !u;
+    if (u) note.textContent = repeatText({unit: u, n: n}) + ', starting on the day above. Each time it comes up it stays on the list until it is done or skipped.';
+  }
+  $('#sh-unit').addEventListener('change', syncRepeat);
+  $('#sh-n').addEventListener('input', syncRepeat);
+  $('#sh-cancel').addEventListener('click', closeSheet);
+  $('#veil').addEventListener('click', function (e) { if (e.target === this) closeSheet(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && cur) closeSheet(); });
+  $('#sheet').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var title = tidy($('#sh-title').value), start = $('#sh-date').value, u = $('#sh-unit').value, n = Math.floor(Number($('#sh-n').value));
+    if (!title || !isDate(start)) return;
+    if (u && !(n >= 1 && n <= 3650)) { $('#sh-n').focus(); return; }
+    var t = cur.task;
+    if (!t) {
+      S.tasks.push(u ? {id: newId(), kind: 'repeat', title: title, start: start, repeat: {unit: u, n: n}, end: null, done: {}, skipped: []}
+                     : {id: newId(), kind: 'once', title: title, start: start, done: null});
+      $('#p-title').value = '';
+    } else if (t.kind === 'daily') {
+      t.title = title; t.start = start;
+    } else if (u) {
+      if (t.kind === 'once') { var d = {}; if (t.done) d[start] = t.done; t.kind = 'repeat'; t.done = d; t.skipped = []; t.end = null; }
+      t.title = title; t.start = start; t.repeat = {unit: u, n: n};
+    } else {
+      if (t.kind === 'repeat') {     // it becomes a one-off on the day of the one that was opened, unless another day was picked
+        if (start === t.start && cur.due) start = cur.due;
+        t.done = t.done[cur.due] || null; t.kind = 'once'; delete t.repeat; delete t.skipped; delete t.end;
+      }
+      t.title = title; t.start = start;
+    }
+    save(); closeSheet(); render();
+  });
+  $('#sh-skip').addEventListener('click', function () {
+    var t = cur.task; if (t.skipped.indexOf(cur.due) < 0) t.skipped.push(cur.due);
+    delete t.done[cur.due]; save(); closeSheet(); render();
+  });
+  $('#sh-stop').addEventListener('click', function () {
+    var t = cur.task;
+    if (t.end) t.end = null;
+    else t.end = t.kind === 'daily' ? addDays(view, -1) : view;     // a routine stops showing from the day being looked at; a repeat makes no new ones after it
+    save(); closeSheet(); render();
+  });
+  $('#sh-del').addEventListener('click', function () {
+    if (!delArmed) { delArmed = true; this.textContent = 'Tap again to delete for good'; return; }
+    var id = cur.task.id; S.tasks = S.tasks.filter(function (t) { return t.id !== id; });
+    save(); closeSheet(); render();
+  });
+
+  // ---------- backup and import ----------
+  var pending = null;
+  function say(text, bad) { var m = $('#msg'); m.textContent = text; m.className = 'msg' + (bad ? ' bad' : ''); }
+  function backupText() { return JSON.stringify({app: APP, v: 1, exported: today, tasks: S.tasks}, null, 1) + '\n'; }
+  $('#export').addEventListener('click', function () {
+    if (!S.tasks.length) { say('There is nothing to back up yet.', true); return; }
+    try {
+      var url = URL.createObjectURL(new Blob([backupText()], {type: 'application/json'}));
+      var a = el('a'); a.href = url; a.download = 'tay-to-do-backup-' + today + '.json';
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+      store.set('tay:last-backup', today); say('Backup made. Keep the file somewhere safe, such as Files or an email to yourself.'); render();
+    } catch (e) { say('This browser could not make a file. Use "Copy backup" and paste it into a note.', true); }
+  });
+  $('#copy').addEventListener('click', function () {
+    if (!S.tasks.length) { say('There is nothing to back up yet.', true); return; }
+    var text = backupText();
+    var fallback = function () { var p = $('#paste'); p.value = text; p.focus(); p.select(); say('Could not copy by itself. The backup is in the box above: select all, then copy.', true); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { store.set('tay:last-backup', today); say('Backup copied. Paste it into a note or an email to yourself.'); render(); }, fallback);
+    else fallback();
+  });
+  function tryImport(text) {
+    $('#confirm').hidden = true; pending = null;
+    var d;
+    try { d = clean(JSON.parse(text)); } catch (e) { say('That is not a Tay To Do backup, so nothing was changed.', true); return; }
+    if (!S.tasks.length) { finishImport(d); return; }
+    pending = d;
+    $('#confirm-text').textContent = 'This replaces the ' + S.tasks.length + ' on this phone with the ' + d.tasks.length + ' in the backup.';
+    $('#confirm').hidden = false; say('');
+  }
+  function finishImport(d) {
+    if (S.tasks.length) store.set('tay:before-import', JSON.stringify(S));   // one step back, just in case
+    S = d; save(); pending = null; $('#confirm').hidden = true; $('#paste').value = '';
+    say(saveFailed ? 'Imported, but this browser would not save it.' : 'Imported ' + d.tasks.length + ' tasks and routines.', saveFailed);
+    render();
+  }
+  $('#pick').addEventListener('click', function () { $('#file').click(); });
+  $('#file').addEventListener('change', function () {
+    var f = this.files && this.files[0]; this.value = '';
+    if (!f) return;
+    if (f.size > 3000000) { say('That file is too big to be a backup.', true); return; }
+    var r = new FileReader();
+    r.onload = function () { tryImport(String(r.result)); };
+    r.onerror = function () { say('The file could not be read.', true); };
+    r.readAsText(f);
+  });
+  $('#import-paste').addEventListener('click', function () {
+    var text = $('#paste').value.trim();
+    if (!text) { say('Paste a backup into the box first.', true); return; }
+    tryImport(text);
+  });
+  $('#confirm-yes').addEventListener('click', function () { if (pending) finishImport(pending); });
+  $('#confirm-no').addEventListener('click', function () { pending = null; $('#confirm').hidden = true; say('Nothing was changed.'); });
+
+  // ---------- keeping up with the clock ----------
+  // On load, on coming back to the page and every 30 seconds: if the New York date has moved on, redraw.
+  // A page left on "today" follows to the new day; unfinished priorities carry over by the rules above, with nothing to run overnight.
+  function tick() {
+    var t = nyToday();
+    if (t === today) return;
+    var follow = view === today && !cur;
+    today = t; if (follow) view = t;
+    render();
+  }
+  setInterval(tick, 30000);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') tick(); });
+  window.addEventListener('focus', tick);
+  window.addEventListener('pageshow', tick);
+  // another tab or window of this planner changed the list
+  window.addEventListener('storage', function (e) { if (e.key === KEY && !cur) { S = load(); render(); } });
+
+  if (!S.tasks.length) $('#tools').open = true;
+  render();
+})();
+</script>
+</body>
+</html>
