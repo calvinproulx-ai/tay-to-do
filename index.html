@@ -299,7 +299,7 @@ textarea{width:100%;min-height:96px;margin-top:10px;padding:10px 12px;border:2px
 (function () {
   'use strict';
   // Raise this on every publish (the date, then a counter). It shows at the foot of the page.
-  var VERSION = '2026.12.08.2';
+  var VERSION = '2026.12.08.3';
   var APP = 'tay-to-do';
   var KEY = 'tay:data';               // where the list is kept in this browser
   var ZONE = 'America/New_York';      // the calendar the planner lives by, wherever the phone is
@@ -795,7 +795,7 @@ textarea{width:100%;min-height:96px;margin-top:10px;padding:10px 12px;border:2px
   setInterval(automatic,15000);
   window.addEventListener('focus',automatic);
   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')automatic();});
-  if (!S.tasks.length) $('#tools').open = true;
+  $('#tools').open = false;
   render();
 })();
 </script>
