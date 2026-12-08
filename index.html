@@ -236,7 +236,7 @@ textarea{width:100%;min-height:96px;margin-top:10px;padding:10px 12px;border:2px
     <p class="note">Routines start fresh every morning. A missed one never piles up.</p>
   </section>
 
-  <details class="card" id="tools">
+  <details class="card" id="tools" hidden style="display:none">
     <summary>Backup and import</summary>
     <p class="note" id="where">Automatic sync is enabled on every device while this page is open. Local changes are saved first; conflicting edits pause synchronization.</p>
     <p class="note" id="last-backup"></p>
@@ -299,7 +299,7 @@ textarea{width:100%;min-height:96px;margin-top:10px;padding:10px 12px;border:2px
 (function () {
   'use strict';
   // Raise this on every publish (the date, then a counter). It shows at the foot of the page.
-  var VERSION = '2026.12.08.5';
+  var VERSION = '2026.12.08.6';
   var APP = 'tay-to-do';
   var KEY = 'tay:data';               // where the list is kept in this browser
   var ZONE = 'America/New_York';      // the calendar the planner lives by, wherever the phone is
