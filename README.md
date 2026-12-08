@@ -1,6 +1,6 @@
 # Tay To Do
 
-A personal daily planner: top priorities, daily routines and a progress bar, one day at a time.
+The family's daily planner and score board: top priorities, daily routines, and a unicorn that colors in as boxes get ticked. Everyone helps get the day to 100%.
 
 - The planner: https://calvinproulx-ai.github.io/tay-to-do/
 - Back to the family home page: https://calvinproulx-ai.github.io/family-hq/
@@ -8,8 +8,8 @@ A personal daily planner: top priorities, daily routines and a progress bar, one
 ## Getting started on a phone
 
 1. Open the planner in Safari (iPhone) or Chrome (Android).
-2. Add it to the Home Screen: Share, then "Add to Home Screen". Open it from that icon from now on. On iPhone the Home Screen copy keeps its own list, separate from Safari.
-3. The planner starts empty. To bring in an existing list, open **Backup and import** at the bottom and either choose the backup file or paste its text.
+2. Add it to the Home Screen: Share, then "Add to Home Screen".
+3. The list appears by itself on every device. There is nothing to sign in to and nothing to import.
 
 ## Using it
 
@@ -19,15 +19,29 @@ A personal daily planner: top priorities, daily routines and a progress bar, one
 - "Pick another day or make it repeat" sets a priority for a later day, or makes it come back every so many days, weeks, months or years.
 - The arrows, the date box and the week strip move between days. "Back to today" returns.
 
+## The score
+
+- The unicorn starts blank and fills with color from the bottom up as boxes get ticked. The rainbow behind it gets brighter too.
+- The two round stickers show how many are left and the percent done.
+- The rainbow bar has four prizes: a star at a quarter, a heart at half, a gem at three quarters and a crown at the end.
+- Stars fly out of every box that gets ticked, and a finished row earns a star.
+- Tick the last box and the whole screen celebrates. Tap "Hooray!" to carry on.
+- While you scroll down the list, a small copy of the score stays at the top of the screen.
+
 ## Where the list is kept
 
-Only in the browser on the phone. It is not stored on this website or in this repository, so nobody else can open it. That also means:
+In a Google Sheet that every device shares, with a working copy in each browser. The page keeps them in step by itself: it checks every 15 seconds and about a second after every change.
 
-- another phone or computer starts empty until a backup is imported there, and the two do not stay in step;
-- clearing the browser's website data removes the list.
+The pill at the top right says how that is going:
 
-So tap **Save a backup** now and then, and keep the file somewhere safe.
+- **Synced** or **Saved**, with a time: everything is shared.
+- **Not synced**: the device cannot reach the shared list just now. It keeps trying. Leave the page open until it says Synced or Saved.
+- **Sync paused**: the list was changed in two places at once, so this device stopped sharing. A yellow notice appears with a button, "Load the shared list", that puts it back in step.
+
+If a pop-up asks "Start automatic sync using Google Sheets?" when the page opens, the shared list changed while this device was away. Tap OK to load it.
+
+Anyone who has the link to the page can see and change the list. The family chose that so it is easy to use on every device. Keep anything that must stay private off it.
 
 ## Changing the page
 
-Everything is in `index.html`. Read `CLAUDE.md` first: it explains the rules the planner follows and the one thing never to do, which is to put anyone's real tasks in this public repository.
+Everything is in `index.html`. Read `CLAUDE.md` first: it explains the rules the planner follows, how sync works, and the things never to do. The first of those is putting anyone's real tasks in this public repository.
