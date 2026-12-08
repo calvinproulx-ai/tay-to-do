@@ -238,7 +238,7 @@ textarea{width:100%;min-height:96px;margin-top:10px;padding:10px 12px;border:2px
 
   <details class="card" id="tools">
     <summary>Backup and import</summary>
-    <p class="note" id="where">Your list is saved only in this browser on this phone. It is not on the website, so nobody else can open it. It also means another phone or computer starts empty until you import a backup there.</p>
+    <p class="note" id="where">Google Sheets database prepared. Live synchronization is pending a private Apps Script deployment. Until then, changes are saved only in this browser. Use backup export/import to move data between devices.</p>
     <p class="note" id="last-backup"></p>
     <div class="acts">
       <button type="button" class="btn" id="export">Save a backup</button>
@@ -299,7 +299,7 @@ textarea{width:100%;min-height:96px;margin-top:10px;padding:10px 12px;border:2px
 (function () {
   'use strict';
   // Raise this on every publish (the date, then a counter). It shows at the foot of the page.
-  var VERSION = '2026.12.07.2';
+  var VERSION = '2026.12.07.3';
   var APP = 'tay-to-do';
   var KEY = 'tay:data';               // where the list is kept in this browser
   var ZONE = 'America/New_York';      // the calendar the planner lives by, wherever the phone is
